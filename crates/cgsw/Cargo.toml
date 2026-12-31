@@ -11,7 +11,7 @@ name = "cgsw"
 path = "src/main.rs"
 
 [dependencies]
-cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "ca24ea9ea2e0bb3214ddbd9b7ba7e6aa788c7811" }
+cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "00b3db37baebf3a20a932cdb8a46696a62134002" }
 cgswgen = { path = "../cgswgen" }
 cgswpages = { path = "../cgswpages" }
 cgswedge = { path = "../cgswedge" }

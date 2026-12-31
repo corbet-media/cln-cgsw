@@ -639,3 +639,67 @@ fn script_dialogue_card_overflow_missing_input_and_manifest_checks() {
         );
     }
 }
+
+/// A page with a lead under the headline and a code block in the hero and in a section.
+fn lead_and_code_plan() -> WebPagePlan {
+    let brief = serde_json::from_value::<Map<String, Value>>(json!({
+        "title": "Envelope",
+        "tagline": "Container specification",
+        "hero": { "headline": "Envelope", "subcopy": "Read before unpacking.", "code": "a | b" },
+        "sections": [{ "id": "check", "title": "Check", "code": "tool check file" }],
+        "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "developers" }
+    }))
+    .expect("brief object");
+    let order = make_order("0194b1a0-0000-7000-8000-000000000002", brief);
+    plan::compile_with_resolved(
+        &order,
+        &BTreeMap::new(),
+        cgswgen::usual::copy(),
+        &BTreeMap::new(),
+        &[],
+        &BTreeMap::new(),
+        Vec::new(),
+    )
+    .expect("compile plan")
+    .plan
+}
+
+fn html(plan: &WebPagePlan) -> String {
+    String::from_utf8(render::render_plan(plan).expect("render").page).expect("UTF-8 page")
+}
+
+/// `cwbq` refused a documentation page: at 360px its code block scrolled sideways and a
+/// keyboard could not reach it.
+#[test]
+fn what_scrolls_sideways_takes_the_focus() {
+    let mut plan = lead_and_code_plan();
+    let page = html(&plan);
+    assert_eq!(page.matches("<pre ").count(), 2);
+    assert_eq!(
+        page.matches("<pre class=\"code-block\" tabindex=\"0\">")
+            .count(),
+        2
+    );
+    assert!(page.contains("<main id=\"section\">"));
+
+    plan.style.ui.narrow_layout = "scroll".to_owned();
+    assert!(html(&plan).contains("<main id=\"section\" tabindex=\"0\">"));
+}
+
+/// `cwbq` refused a landing page whose only running text was the line under its headline, set
+/// in the muted colour.
+#[test]
+fn the_line_under_the_headline_is_set_in_ink() {
+    let mut plan = lead_and_code_plan();
+    let no_colour_of_its_own = |page: &str| {
+        let rules: Vec<&str> = page
+            .lines()
+            .filter(|l| l.starts_with(".hero .subcopy"))
+            .collect();
+        !rules.is_empty() && rules.iter().all(|l| !l.contains("color:"))
+    };
+    assert!(no_colour_of_its_own(&html(&plan)));
+
+    plan.style.web.band_polarity = "hero-only-dark".to_owned();
+    assert!(no_colour_of_its_own(&html(&plan)));
+}

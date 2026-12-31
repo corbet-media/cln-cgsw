@@ -194,13 +194,15 @@ fn build_look_css(plan: &WebPagePlan) -> String {
         }
     }
 
+    // The line under the headline (`.hero .subcopy`) has no colour of its own: it takes the ink
+    // of its ground. The muted colour is for captions and metadata (`cdsq` `ink-muted`), and on a
+    // page with little body text this line is most of what there is to read, so muted there
+    // makes the page's running text muted and `cwbq` refuses it (`cdsq.brand.ink`).
     let band_css = match s.web.band_polarity.as_str() {
         "alternating" | "contrasting-bands" => {
             ".section-block:nth-of-type(even) { background: var(--surface-alt); }\n"
         }
-        "hero-only-dark" => {
-            ".hero { background: var(--dark-bg); color: var(--dark-fg); }\n.hero .subcopy { color: var(--dark-muted); }\n"
-        }
+        "hero-only-dark" => ".hero { background: var(--dark-bg); color: var(--dark-fg); }\n",
         _ => "",
     };
     let hero_align = match s.web.hero_layout.as_str() {
@@ -339,7 +341,7 @@ fn build_look_css(plan: &WebPagePlan) -> String {
 body {{ background-color: var(--bg); background-image: var(--pattern); {bg_size} color: var(--fg); font-family: var(--font-body); font-size: var(--type-base); font-weight: var(--weight-body); margin: 0; line-height: var(--line-height); overflow-x: hidden; }}\n\
 h1, h2, h3 {{ font-family: var(--font-display); font-weight: var(--weight-display); line-height: var(--line-height-display); letter-spacing: var(--tracking-display); }}\n\
 .section-block p {{ max-width: var(--measure-text); }}\n\
-a:focus-visible, button:focus-visible {{ {focus_css} }}\n\
+a:focus-visible, button:focus-visible, pre.code-block:focus-visible, main:focus-visible {{ {focus_css} }}\n\
 .container {{ max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }}\n\
 .site-top {{ border-bottom: var(--border-w) var(--border-style) var(--border); padding: 1.1rem 0; }}\n\
 {header_pos}\
@@ -352,7 +354,7 @@ a:focus-visible, button:focus-visible {{ {focus_css} }}\n\
 .hero {{ padding: 2.5rem 0 1.75rem; border-bottom: var(--border-w) var(--border-style) var(--border); }}\n\
 .hero .eyebrow {{ color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; font-size: 0.85rem; margin: 0 0 0.5rem; }}\n\
 .hero h1 {{ font-size: clamp(1.9rem, 3.6vw, 2.75rem); margin: 0 0 0.75rem; }}\n\
-.hero .subcopy {{ color: var(--muted); font-size: 1.15rem; max-width: var(--measure-text); margin: 0 0 1.25rem; }}\n\
+.hero .subcopy {{ font-size: 1.15rem; max-width: var(--measure-text); margin: 0 0 1.25rem; }}\n\
 .cta-row {{ display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }}\n\
 .btn {{ display: inline-flex; align-items: center; justify-content: center; min-height: {target_min_px}px; min-width: {target_min_px}px; padding: 0.6rem 1.05rem; border-radius: var(--radius); border: var(--border-w) var(--border-style) var(--accent); text-decoration: none; font-weight: 600; transition: opacity var(--motion-ms) var(--motion-easing); }}\n\
 .btn-primary {{ background: var(--accent); color: var(--accent-ink); }}\n\
@@ -418,6 +420,17 @@ fn figure_html(fig: &PlannedFigure) -> String {
         "<figure class=\"figure-block\" id=\"fig-{id}\"><img src=\"{data_uri}\" alt=\"{alt}\">{cap}</figure>",
         id = escape_html(&fig.id),
         alt = escape_html(&fig.alt),
+    )
+}
+
+/// A code block. A long line scrolls sideways inside it (`overflow-x: auto`), and a box that
+/// scrolls has to take the focus, or a keyboard cannot reach what stands past its edge (WCAG
+/// 2.1.1; without it `cwbq` refuses the page at 360px with `scrollable-region-focusable`).
+/// Whether a block scrolls depends on the screen, so every block takes the focus.
+fn code_block_html(code: &str) -> String {
+    format!(
+        "<pre class=\"code-block\" tabindex=\"0\"><code>{}</code></pre>",
+        escape_html(code)
     )
 }
 
@@ -930,7 +943,14 @@ fn render_html(plan: &WebPagePlan) -> Result<Vec<u8>> {
         let _ = writeln!(out, "  </ul></aside>");
     }
 
-    let _ = writeln!(out, "<main id=\"section\">");
+    // With `narrow-layout = "scroll"` the whole of <main> scrolls sideways on a phone
+    // (see `build_look_css`), so it takes the focus for the reason a code block does.
+    let main_focus = if plan.style.ui.narrow_layout == "scroll" {
+        " tabindex=\"0\""
+    } else {
+        ""
+    };
+    let _ = writeln!(out, "<main id=\"section\"{main_focus}>");
     if let Some(hero) = &plan.hero {
         let _ = writeln!(out, "  <section class=\"hero\" id=\"hero\">");
         let _ = writeln!(out, "    <div class=\"container\">");
@@ -980,11 +1000,7 @@ fn render_html(plan: &WebPagePlan) -> Result<Vec<u8>> {
         if let Some(code) = &hero.code
             && plan.style.web.code_role != "none"
         {
-            let _ = writeln!(
-                out,
-                "      <pre class=\"code-block\"><code>{}</code></pre>",
-                escape_html(code)
-            );
+            let _ = writeln!(out, "      {}", code_block_html(code));
         }
         if !hero.cta.is_empty() && !plan.style.web.cta_placement.iter().all(|c| c == "none") {
             let _ = write!(out, "      <div class=\"cta-row\">");
@@ -1146,11 +1162,7 @@ fn render_html(plan: &WebPagePlan) -> Result<Vec<u8>> {
         if let Some(code) = &sec.code
             && plan.style.web.code_role != "none"
         {
-            let _ = writeln!(
-                out,
-                "      <pre class=\"code-block\"><code>{}</code></pre>",
-                escape_html(code)
-            );
+            let _ = writeln!(out, "      {}", code_block_html(code));
         }
         if !sec.cta.is_empty() && !plan.style.web.cta_placement.iter().all(|c| c == "none") {
             let _ = write!(out, "      <div class=\"cta-row\">");
