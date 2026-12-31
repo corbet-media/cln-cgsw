@@ -1,0 +1,4 @@
+kind = "header"
+label = "Split header"
+about = "Name, tagline and the one-line description on the left; the family mark large on the right."
+needs = ["name", "tagline", "description", "kind", "family_title"]

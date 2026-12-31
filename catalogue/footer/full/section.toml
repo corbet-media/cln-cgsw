@@ -1,0 +1,4 @@
+kind = "footer"
+label = "Full footer"
+about = "Source, copies, licence, version and the family link."
+needs = ["source", "mirrors", "licence", "version", "family_title", "family_url"]

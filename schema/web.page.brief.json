@@ -1,0 +1,922 @@
+{
+  "$defs": {
+    "BriefRights": {
+      "additionalProperties": false,
+      "description": "Rights carried into `CreationInfo.rights`, stated explicitly by whoever orders.",
+      "properties": {
+        "audience": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "holder": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "license": {
+          "description": "An SPDX licence expression.",
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "territories": {
+          "description": "ISO 3166-1 alpha-2 codes, or `001` for the world.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "thirdParty": {
+          "items": {
+            "$ref": "#/$defs/BriefThirdParty"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "holder",
+        "license",
+        "territories",
+        "audience"
+      ],
+      "type": "object"
+    },
+    "BriefShare": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "currency": {
+          "maxLength": 3,
+          "minLength": 3,
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "type": "object"
+    },
+    "BriefThirdParty": {
+      "additionalProperties": false,
+      "description": "Third-party rights entry declared on the brief.",
+      "properties": {
+        "license": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "what": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "what",
+        "license",
+        "source"
+      ],
+      "type": "object"
+    },
+    "GraphicPartSpec": {
+      "additionalProperties": false,
+      "description": "Contracted `graphic.*` part specification.",
+      "properties": {
+        "brief": {
+          "additionalProperties": true,
+          "default": {},
+          "type": "object"
+        },
+        "entries": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "inputPart": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "type": "boolean"
+        },
+        "role": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "rough": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "share": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BriefShare"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "words": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "HeroSpec": {
+      "additionalProperties": false,
+      "description": "Opening hero content block.",
+      "properties": {
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cta": {
+          "items": {
+            "$ref": "#/$defs/WebCta"
+          },
+          "type": "array"
+        },
+        "eyebrow": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "graphicPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GraphicPartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "headline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imagePart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImagePartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputRole": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shortPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextPartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subcopy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ImagePartSpec": {
+      "additionalProperties": false,
+      "description": "Contracted `image.picture` part specification.",
+      "properties": {
+        "brief": {
+          "additionalProperties": true,
+          "default": {},
+          "type": "object"
+        },
+        "entries": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "optional": {
+          "default": false,
+          "type": "boolean"
+        },
+        "role": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "rough": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "share": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BriefShare"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "words": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "type": "object"
+    },
+    "ProjectMirror": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "url"
+      ],
+      "type": "object"
+    },
+    "ProjectPoint": {
+      "additionalProperties": false,
+      "description": "Project-page fields matching `cgsw`'s `fields.toml` and `catalogue/` templates.",
+      "properties": {
+        "evidence": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "text",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "ProjectReason": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "ProjectSibling": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "url",
+        "description"
+      ],
+      "type": "object"
+    },
+    "ProjectSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "apply": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commit": {
+          "default": "",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "type": "string"
+        },
+        "family": {
+          "default": "house",
+          "type": "string"
+        },
+        "familyTitle": {
+          "default": "House",
+          "type": "string"
+        },
+        "familyUrl": {
+          "default": "",
+          "type": "string"
+        },
+        "forbid": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "default": "tool",
+          "type": "string"
+        },
+        "language": {
+          "default": "",
+          "type": "string"
+        },
+        "licence": {
+          "default": "LGPL-3.0-only",
+          "type": "string"
+        },
+        "mirrors": {
+          "items": {
+            "$ref": "#/$defs/ProjectMirror"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notfor": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "platforms": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/ProjectPoint"
+          },
+          "type": "array"
+        },
+        "problem": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proofCommit": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provides": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "readme": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/ProjectReason"
+          },
+          "type": "array"
+        },
+        "siblings": {
+          "items": {
+            "$ref": "#/$defs/ProjectSibling"
+          },
+          "type": "array"
+        },
+        "source": {
+          "default": "",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/ProjectStep"
+          },
+          "type": "array"
+        },
+        "tagline": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "default": "unreleased",
+          "type": "string"
+        },
+        "what": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ProjectStep": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "proof": {
+          "default": "",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "code",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "RedirectSpec": {
+      "additionalProperties": false,
+      "description": "One HTTP redirect rule carried into the host-agnostic `manifest`.",
+      "properties": {
+        "from": {
+          "minLength": 1,
+          "pattern": "^/",
+          "type": "string"
+        },
+        "status": {
+          "default": 308,
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "to": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "TextPartSpec": {
+      "additionalProperties": false,
+      "description": "Contracted `text.*` part specification (`text.passage`, `text.short`, or `text.script`).",
+      "properties": {
+        "brief": {
+          "additionalProperties": true,
+          "default": {},
+          "type": "object"
+        },
+        "entries": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "kind": {
+          "default": "text.passage",
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "type": "boolean"
+        },
+        "role": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "rough": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "share": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BriefShare"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "words": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "type": "object"
+    },
+    "WebCta": {
+      "additionalProperties": false,
+      "description": "Call-to-action button or link.",
+      "properties": {
+        "href": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "primary": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ],
+      "type": "object"
+    },
+    "WebFigure": {
+      "additionalProperties": false,
+      "description": "Visual figure placed in the hero or a body section.",
+      "properties": {
+        "alt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "caption": {
+          "default": "",
+          "type": "string"
+        },
+        "graphicPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GraphicPartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "imagePart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImagePartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputRole": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "WebItem": {
+      "additionalProperties": false,
+      "description": "Bullet or card item inside a section.",
+      "properties": {
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "text"
+      ],
+      "type": "object"
+    },
+    "WebMetric": {
+      "additionalProperties": false,
+      "description": "Numeric metric callout inside a section.",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": true
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "type": "object"
+    },
+    "WebSectionSpec": {
+      "additionalProperties": false,
+      "description": "Body section inside `<main>`.",
+      "properties": {
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cta": {
+          "items": {
+            "$ref": "#/$defs/WebCta"
+          },
+          "type": "array"
+        },
+        "figures": {
+          "items": {
+            "$ref": "#/$defs/WebFigure"
+          },
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "inputRole": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/WebItem"
+          },
+          "type": "array"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/WebMetric"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "paragraphs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shortPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextPartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "textPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextPartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Complete brief payload for `web.page`.",
+  "properties": {
+    "alt": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "cacheMaxAgeSeconds": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "catalogue": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "footerNote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hero": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HeroSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pageRole": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "project": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProjectSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "redirects": {
+      "items": {
+        "$ref": "#/$defs/RedirectSpec"
+      },
+      "type": "array"
+    },
+    "rights": {
+      "$ref": "#/$defs/BriefRights"
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/WebSectionSpec"
+      },
+      "type": "array"
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tagline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "rights"
+  ],
+  "title": "WebPageBrief",
+  "type": "object"
+}

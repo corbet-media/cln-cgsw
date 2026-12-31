@@ -1,0 +1,33 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000005",
+  "kind": "web.page",
+  "language": "de",
+  "work": "lokale-pruefung-artikel",
+  "brief": {
+    "title": "Lokale Seitenpruefung ohne Netzwerkdienst",
+    "tagline": "Deterministische Kontrolle fuer einzelne Webseiten",
+    "summary": "Warum jede Seite ihr eigenes Manifest und ihren eigenen Pruefbericht traegt.",
+    "pageRole": "article",
+    "sections": [
+      {
+        "id": "prinzip",
+        "title": "Grundprinzip",
+        "paragraphs": [
+          "Jede erzeugte Seite bringt CSS und Abbildungen direkt in einem einzigen HTML-Dokument mit.",
+          "Fremde Skripte oder externe Schriftabrufe finden beim Laden nicht statt."
+        ]
+      }
+    ],
+    "alt": {
+      "de": "Einzelne Webseite fuer lokale Pruefung ohne Netzwerkabrufe."
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-29T12:04:00+00:00[UTC]"
+}

@@ -1,0 +1,42 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000007",
+  "kind": "web.page",
+  "work": "house-profile-page",
+  "brief": {
+    "title": "House Media Index",
+    "tagline": "Standalone static bundles with machine twins",
+    "pageRole": "profile",
+    "catalogue": ["header.statement", "who.card", "footer.slim"],
+    "project": {
+      "name": "house-index",
+      "kind": "service",
+      "family": "forge",
+      "familyTitle": "Forge",
+      "description": "Standalone static bundles with machine twins",
+      "version": "1.0.0",
+      "licence": "LGPL-3.0-only",
+      "language": "Rust",
+      "source": "https://example.invalid/forge/house-index",
+      "tagline": "Standalone static bundles with machine twins"
+    },
+    "sections": [
+      {
+        "id": "outputs",
+        "title": "Emitted Roles",
+        "items": [
+          { "title": "page", "text": "Standalone HTML with inline styles and SVG data URIs." },
+          { "title": "twin", "text": "Plain Markdown mirror for terminal readers." },
+          { "title": "manifest", "text": "Host-agnostic file table, headers, and redirects." }
+        ]
+      }
+    ],
+    "rights": {
+      "holder": "House",
+      "license": "LGPL-3.0-only",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-29T12:06:00+00:00[UTC]"
+}

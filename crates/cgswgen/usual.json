@@ -1,0 +1,233 @@
+{
+  "usual": {
+    "graphic": {
+      "arrowhead": "solid-triangle",
+      "aspect": "auto",
+      "canvas-ground": "transparent",
+      "canvas-width": 640,
+      "colour-strategy": "multi-series",
+      "connector-routing": "step-rounded",
+      "container-style": "outlined-band",
+      "curve-interpolation": "linear",
+      "dash-style": "solid",
+      "element-gap": 12,
+      "fill-opacity": 100,
+      "flow-direction": "left-to-right",
+      "geometry": "geometric",
+      "gridlines": "value-axis",
+      "label-backing": "none",
+      "label-placement": "direct",
+      "legend-position": "top",
+      "line-cap": "round",
+      "line-join": "round",
+      "mark-contrast-min": 3,
+      "node-shape": "rectangle",
+      "number-format": "plain",
+      "padding": 24,
+      "point-markers": "sparse",
+      "projection": "flat",
+      "source-line": "footer-split",
+      "spines": [
+        "bottom"
+      ],
+      "stroke-width": 1.5,
+      "ticks": "none",
+      "title-align": "left",
+      "zero-baseline": "always-for-length"
+    },
+    "journey": {
+      "abandon-rule": [
+        "quiet"
+      ],
+      "backtracking": "free",
+      "ordering": "sequential",
+      "persistence": "session",
+      "progress-cue": "count",
+      "scope": "flow"
+    },
+    "look": {
+      "accent": "#0071a8",
+      "accent-ink": "#ffffff",
+      "body-face": [
+        "system-ui",
+        "-apple-system",
+        "sans-serif"
+      ],
+      "border": "#e2e8f0",
+      "border-style": "solid",
+      "border-width": 1,
+      "contrast-min": 4.5,
+      "danger": "#b91c1c",
+      "display-face": [
+        "system-ui",
+        "-apple-system",
+        "sans-serif"
+      ],
+      "elevation": "hairline",
+      "ground": "#ffffff",
+      "info": "#0284c7",
+      "ink": "#1a202c",
+      "ink-muted": "#5a6577",
+      "line-height": 1.6,
+      "line-height-display": 1.2,
+      "mono-face": [
+        "ui-monospace",
+        "monospace"
+      ],
+      "palette": [
+        "#2563eb",
+        "#d97706",
+        "#115e59",
+        "#581c87"
+      ],
+      "pattern": "none",
+      "polarity": "light",
+      "radius": 10,
+      "space-base": 8,
+      "space-steps": [
+        0.5,
+        1,
+        1.5,
+        2,
+        3,
+        4,
+        6
+      ],
+      "success": "#15803d",
+      "surface": "#f8fafc",
+      "surface-alt": "#f1f5f9",
+      "tracking-display": -0.02,
+      "type-base": 16,
+      "type-ratio": 1.25,
+      "warning": "#b45309",
+      "weight-body": 400,
+      "weight-display": 700
+    },
+    "motion": {
+      "anticipation": "none",
+      "audio-sync": "independent",
+      "cadence": "ones",
+      "camera-move": [
+        "static"
+      ],
+      "camera-pace": "measured",
+      "cut-rhythm": "continuous",
+      "easing": "ease-out",
+      "loop": "once",
+      "motion-pace": "measured",
+      "move-duration": [
+        160,
+        240
+      ],
+      "overshoot": "none",
+      "path": [
+        "linear"
+      ],
+      "reveal": [
+        "fade"
+      ],
+      "secondary-motion": [
+        "none"
+      ],
+      "shot-duration": [
+        3,
+        6
+      ],
+      "squash-stretch": "none",
+      "stagger": 40,
+      "steadiness": "rigid",
+      "stillness": "brief",
+      "time-scale": "real-time",
+      "transition": "cut",
+      "weight": "balanced"
+    },
+    "ui": {
+      "appearance": "system",
+      "density": "comfortable",
+      "destructive-guard": "confirm-dialog",
+      "focus-indicator": "outline-ring",
+      "grouping": "bands",
+      "input-mode": "pointer-and-keyboard",
+      "narrow-layout": "drawer-and-stack",
+      "navigation": "top-bar",
+      "reduced-motion": "opacity-only",
+      "shortcut-hints": [
+        "inline"
+      ],
+      "signifiers": "explicit",
+      "target-size": 24
+    },
+    "web": {
+      "band-polarity": "uniform",
+      "code-role": "install-block",
+      "content-width": 960,
+      "cta-placement": [
+        "hero"
+      ],
+      "fold-peek": "next-section",
+      "font-loading": "system-only",
+      "footer-layout": "split-strip",
+      "footer-slots": [
+        "source-link",
+        "legal",
+        "family-links"
+      ],
+      "header-behaviour": "static",
+      "header-slots": [
+        "brand-mark",
+        "nav-links"
+      ],
+      "hero-anchor": "none",
+      "hero-layout": "split",
+      "hero-promise": "outcome",
+      "machine-views": [
+        "sitemap",
+        "json-ld",
+        "llms-txt",
+        "mcp-endpoint",
+        "markdown-twin"
+      ],
+      "measure": [
+        45,
+        80
+      ],
+      "page-role": "product",
+      "proof-kinds": [
+        "source-evidence"
+      ],
+      "script-budget": "zero-js",
+      "section-flow": "stacked-bands",
+      "section-rhythm": "balanced",
+      "share-card": "large-card",
+      "sidebars": [
+        "none"
+      ],
+      "visual-placement": [
+        "inline-figure"
+      ],
+      "visual-share": "sparse"
+    }
+  },
+  "usualDark": {
+    "look": {
+      "accent": "#318dc5",
+      "accent-ink": "#0b1120",
+      "border": "#1f2937",
+      "danger": "#f87171",
+      "ground": "#0b1120",
+      "info": "#7dd3fc",
+      "ink": "#e2e8f0",
+      "ink-muted": "#8892a6",
+      "palette": [
+        "#3ca6e0",
+        "#eeda38",
+        "#f6ac18",
+        "#ba6892"
+      ],
+      "success": "#2dd4bf",
+      "surface": "#111827",
+      "surface-alt": "#1e293b",
+      "warning": "#fbbf24"
+    }
+  }
+}

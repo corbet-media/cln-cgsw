@@ -1,0 +1,11 @@
+name = "demo"
+catalogue = 1
+group = { family = "demo" }
+sections = ["nav.bar", "header.split", "does.points", "why.problem", "where.links", "who.card", "footer.full"]
+context = "context.md"
+exemplar = "exemplar.yaml"
+[bounds]
+hue = [200.0, 240.0]
+chroma = 0.1
+radius = ["soft"]
+pattern = ["none"]

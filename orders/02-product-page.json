@@ -1,0 +1,54 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000002",
+  "kind": "web.page",
+  "work": "vaultcheck-product",
+  "brief": {
+    "title": "Vaultcheck",
+    "tagline": "Cold disk scrub verifier",
+    "summary": "Check block integrity and parity metadata on offline ZFS mirrors.",
+    "pageRole": "product",
+    "hero": {
+      "eyebrow": "Storage tool",
+      "headline": "Check offline pools before sealing",
+      "subcopy": "Single-binary verifier producing repeatable checksum receipts.",
+      "code": "vaultcheck verify --pool cold-a",
+      "cta": [
+        { "label": "Read guarantees", "href": "#guarantees", "primary": true },
+        { "label": "View metrics", "href": "#metrics", "primary": false }
+      ]
+    },
+    "sections": [
+      {
+        "id": "guarantees",
+        "title": "Verification Guarantees",
+        "items": [
+          {
+            "title": "Read-only mounts",
+            "text": "Opens datasets with zero metadata mutation."
+          },
+          {
+            "title": "Signed receipts",
+            "text": "Emits machine-readable JSON summaries keyed by block digest."
+          }
+        ]
+      },
+      {
+        "id": "metrics",
+        "title": "Measured Throughput",
+        "metrics": [
+          { "label": "Sequential scan", "value": 420, "unit": "MB/s" },
+          { "label": "Resident memory", "value": "16 MiB" }
+        ]
+      }
+    ],
+    "cacheMaxAgeSeconds": 900,
+    "rights": {
+      "holder": "House",
+      "license": "LGPL-3.0-only",
+      "territories": ["001"],
+      "audience": "operators"
+    }
+  },
+  "requestedAt": "2026-12-29T12:01:00+00:00[UTC]"
+}

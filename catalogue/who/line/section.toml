@@ -1,0 +1,4 @@
+kind = "who"
+label = "Who: one line"
+about = "One quiet text line: the project mail, the booking link, phone and mail."
+needs = ["contact", "name"]

@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = ["crates/cgswpages", "crates/cgswedge", "crates/cgswgen", "crates/cgsw"]
+exclude = ["crates/cgswserve"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
+repository = "https://git.corbet.ch/corbet-media/cgsw.git"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+serde-saphyr = "3"
+minijinja = { version = "3", features = ["serde"] }
+sha2 = "0.11"
+regex = "1"
+ureq = "3"
+resvg = { version = "0.51", default-features = false, features = ["text", "fontdb"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

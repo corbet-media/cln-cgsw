@@ -1,0 +1,5 @@
+contract = 1
+
+[kind."web.page"]
+tool = "catalogue"
+reason = "Renders standalone HTML, Markdown twin, cgs-convert preview card, MCP answers, and host manifest from cgsw's section catalogue."

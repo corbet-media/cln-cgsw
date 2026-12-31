@@ -1,0 +1,4 @@
+kind = "why"
+label = "Why: before and after"
+about = "Two columns: the problem before, what it does after."
+needs = ["problem", "what"]

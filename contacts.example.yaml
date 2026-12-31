@@ -1,0 +1,21 @@
+# Invented contacts, in the shape of `contacts.yaml`: header, social, project mail. Without a
+# `contacts.yaml` beside it, the build and `cgsw` read this file. Put your own values in
+# `contacts.yaml` (then run `cargo clean -p cgswgen` once) before you publish a page.
+# `project.email` is added per page: {project} is the project's name as the page shows it.
+header:
+  phone: "+41 00 000 00 00"
+  email: "ada@example.org"
+  location: "Northtown"
+
+social:
+  calendar: "https://calendar.example.org/ada"
+  signal: "https://signal.example.org/ada"
+  whatsapp: "https://whatsapp.example.org/ada"
+  telegram: "https://telegram.example.org/ada"
+  linkedin: "https://linkedin.example.org/ada"
+  threema: "https://threema.example.org/ada"
+  x: "https://x.example.org/ada"
+  matrix: "https://matrix.example.org/ada"
+
+project:
+  email: "proj+{project}@sys.example.org"

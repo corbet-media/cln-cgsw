@@ -1,0 +1,16 @@
+works/** filter=lfs diff=lfs merge=lfs -text
+works/**/*.toml !filter !diff !merge text
+works/**/*.md !filter !diff !merge text
+works/**/*.txt !filter !diff !merge text
+works/**/*.svg !filter !diff !merge text
+works/**/*.json !filter !diff !merge text
+works/**/*.html !filter !diff !merge text
+works/**/*.css !filter !diff !merge text
+works/**/*.csv !filter !diff !merge text
+works/**/*.xml !filter !diff !merge text
+works/**/*.yaml !filter !diff !merge text
+works/**/*.yml !filter !diff !merge text
+works/**/*.vtt !filter !diff !merge text
+works/**/*.srt !filter !diff !merge text
+works/**/latest !filter !diff !merge
+works/**/current !filter !diff !merge

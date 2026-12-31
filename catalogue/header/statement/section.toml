@@ -1,0 +1,4 @@
+kind = "header"
+label = "Statement header"
+about = "A large name and tagline, centred, on the family pattern."
+needs = ["name", "tagline", "kind", "family_title"]

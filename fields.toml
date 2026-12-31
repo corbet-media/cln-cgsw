@@ -1,0 +1,96 @@
+# The field vocabulary: every field is defined once. Sections name the fields they need; the form
+# of a page is the union of its sections' needs, plus the fields only the MCP answers render.
+# source: derive (read by machine), decide (a closed choice), fill (text by the volume model).
+
+[name]
+source = "derive"
+[family]
+source = "derive"
+[family_title]
+source = "derive"
+[description]
+source = "derive"
+[version]
+source = "derive"
+[released]
+source = "derive"
+[licence]
+source = "derive"
+[language]
+source = "derive"
+[platforms]
+source = "derive"
+[provides]
+source = "derive"
+[source]
+source = "derive"
+[mirrors]
+source = "derive"
+[family_url]
+source = "derive"
+[siblings]
+source = "derive"
+[contact]
+source = "derive"
+[mcp_url]
+source = "derive"
+
+[kind]
+mcp = true
+source = "decide"
+options = ["tool", "library", "module set", "service"]
+help = "What the project is."
+
+[tagline]
+mcp = true
+source = "fill"
+min = 12
+max = 60
+help = "What it is, in plain words; five to nine words."
+
+[what]
+mcp = true
+source = "fill"
+min = 120
+max = 420
+help = "What it does, for a person who has never heard of it: two or three sentences."
+
+[points]
+mcp = true
+source = "fill"
+items = 3
+help = "What it gives its user; each point proven by a phrase of the README."
+item.title = { min = 5, max = 40 }
+item.text = { min = 40, max = 160 }
+item.evidence = { min = 10, max = 160, verbatim = "readme" }
+
+[problem]
+mcp = true
+source = "fill"
+min = 80
+max = 300
+no_name = true
+help = "Why use it: the problem the reader has before using it, in the reader's words."
+
+[reasons]
+mcp = true
+source = "fill"
+items = 3
+help = "Reasons to choose it; each proven by a phrase of the README."
+item.text = { min = 30, max = 140 }
+item.evidence = { min = 10, max = 160, verbatim = "readme" }
+
+[apply]
+source = "fill"
+min = 120
+max = 900
+code_verbatim = true
+mcp_only = true
+help = "How to apply it, for an AI agent: what to install, what to configure, how to use it. Option and command names in `code` exactly as the README writes them."
+
+[notfor]
+source = "fill"
+min = 40
+max = 300
+mcp_only = true
+help = "What it does not do, or when to use something else, as the README says."

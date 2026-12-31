@@ -1,0 +1,3 @@
+folders = [".", "LICENSES", "catalogue", "crates", "experiments", "gate", "line", "orders", "platform", "schema", "skill", "tools"]
+types = [".gitattributes", ".gitignore", "LICENSE", "css", "html", "json", "lock", "md", "rs", "sh", "svg", "toml", "ttf", "txt", "yaml"]
+works = ["works", "contacts.yaml"]

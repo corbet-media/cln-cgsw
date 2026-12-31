@@ -1,0 +1,4 @@
+kind = "who"
+label = "Who: contact card"
+about = "Talk to the author: the booking button first, then the project mail, phone, mail and place, then every channel as an icon."
+needs = ["contact", "name"]

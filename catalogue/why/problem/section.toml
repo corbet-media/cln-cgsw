@@ -1,0 +1,4 @@
+kind = "why"
+label = "Why: the problem"
+about = "The reader's problem, set as a quote, followed by the reasons."
+needs = ["problem", "reasons"]

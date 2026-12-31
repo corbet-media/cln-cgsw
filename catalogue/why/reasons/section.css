@@ -1,0 +1,2 @@
+.s-reasons { padding: 3rem 0; }
+.s-reasons li::marker { color: var(--accent); font-weight: 700; }

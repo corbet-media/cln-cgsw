@@ -1,0 +1,4 @@
+kind = "where"
+label = "Where: buttons"
+about = "One button per place: the source first, then each copy."
+needs = ["source", "mirrors"]

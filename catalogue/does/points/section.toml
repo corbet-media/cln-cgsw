@@ -1,0 +1,4 @@
+kind = "does"
+label = "What it does, with three points"
+about = "The paragraph, then three points as a list with titles."
+needs = ["what", "points"]

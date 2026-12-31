@@ -1,0 +1,4 @@
+kind = "where"
+label = "Where: links"
+about = "The canonical source, its public copies and the version, as a list."
+needs = ["source", "mirrors", "version", "licence"]

@@ -1,0 +1,4 @@
+kind = "nav"
+label = "Plain navigation"
+about = "Only the name, as a link home; for quiet designs."
+needs = ["name"]

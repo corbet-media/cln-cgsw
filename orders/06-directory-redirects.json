@@ -1,0 +1,34 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000006",
+  "kind": "web.page",
+  "work": "tools-directory",
+  "brief": {
+    "title": "Internal CLI Catalogue",
+    "tagline": "Offline utilities built from signed workspace crates",
+    "pageRole": "directory",
+    "sections": [
+      {
+        "id": "inventory",
+        "title": "Maintained Binaries",
+        "items": [
+          { "title": "nitram", "text": "Content-addressed vault verification.", "evidence": "nitram/README.md" },
+          { "title": "vaultcheck", "text": "Offline block parity audit.", "evidence": "vaultcheck/README.md" },
+          { "title": "archpack", "text": "Deterministic archive packager.", "evidence": "archpack/README.md" }
+        ]
+      }
+    ],
+    "redirects": [
+      { "from": "/tools", "to": "/#inventory", "status": 301 },
+      { "from": "/legacy-index.html", "to": "/", "status": 308 }
+    ],
+    "cacheMaxAgeSeconds": 3600,
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-29T12:05:00+00:00[UTC]"
+}

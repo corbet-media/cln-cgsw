@@ -1,0 +1,3 @@
+.s-icons { padding: 1.5rem 0; }
+.s-icons p { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.s-icons a { color: var(--accent); }

@@ -1,0 +1,4 @@
+kind = "does"
+label = "What it does, as cards"
+about = "Three cards, one per point, under a short paragraph."
+needs = ["what", "points"]

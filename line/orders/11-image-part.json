@@ -1,0 +1,36 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000011",
+  "kind": "web.page",
+  "rough": true,
+  "zone": "public",
+  "work": "line-contracted-image",
+  "brief": {
+    "title": "Studio Hardware Preview",
+    "tagline": "Rough hero image part order",
+    "pageRole": "product",
+    "hero": {
+      "headline": "Inspect rack status visually",
+      "imagePart": {
+        "role": "hero-still",
+        "rough": true,
+        "brief": {
+          "title": "Cold rack gauge",
+          "picture": "Close view of a brushed aluminium drive tray indicator gauge against pale studio light.",
+          "aspect": "16:9",
+          "minWidth": 800,
+          "alt": { "en": "Drive tray indicator gauge in studio lighting" },
+          "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" },
+          "people": []
+        }
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-29T12:10:00+00:00[UTC]"
+}

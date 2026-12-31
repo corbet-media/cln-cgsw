@@ -1,0 +1,14 @@
+[package]
+name = "cgswedge"
+description = "What runs at the edge: the MCP endpoint over prebuilt answers, the visitor classes and the counter events. No I/O, so it also builds for a Worker."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

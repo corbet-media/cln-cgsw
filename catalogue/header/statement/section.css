@@ -1,0 +1,2 @@
+.s-statement { background-image: var(--pattern); background-size: 22px 22px; text-align: center; }
+.s-statement .eyebrow { color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }

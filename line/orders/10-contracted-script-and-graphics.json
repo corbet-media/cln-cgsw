@@ -1,0 +1,108 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000010",
+  "kind": "web.page",
+  "work": "line-all-parts",
+  "brief": {
+    "title": "Extended Parts Showcase",
+    "tagline": "All contracted graphic and text subkinds",
+    "pageRole": "docs",
+    "sections": [
+      {
+        "id": "script-voice",
+        "title": "Spoken Script Reference",
+        "shortPart": {
+          "role": "script-excerpt",
+          "kind": "text.script",
+          "brief": {
+            "topic": "Short narrated CLI walkthrough",
+            "written": [
+              { "speaker": "Narrator", "text": "Run nitram check on the cold mirror before sealing." }
+            ],
+            "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+          }
+        },
+        "figures": [
+          {
+            "id": "topology",
+            "caption": "Pipeline flow diagram",
+            "alt": "Flow diagram from order to manifest",
+            "graphicPart": {
+              "role": "flow-diagram",
+              "kind": "graphic.diagram",
+              "brief": {
+                "title": "Generator Dataflow",
+                "nodes": [
+                  { "id": "order", "label": "Order" },
+                  { "id": "plan", "label": "Plan" },
+                  { "id": "page", "label": "Standalone Page" }
+                ],
+                "edges": [
+                  { "from": "order", "to": "plan" },
+                  { "from": "plan", "to": "page" }
+                ],
+                "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+              }
+            }
+          },
+          {
+            "id": "badge-icon",
+            "caption": "Status badge icon",
+            "alt": "Circular badge icon",
+            "graphicPart": {
+              "role": "status-icon",
+              "kind": "graphic.icon",
+              "brief": {
+                "name": "vault-seal",
+                "shapes": [
+                  { "type": "circle", "cx": 12, "cy": 12, "r": 9 }
+                ],
+                "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+              }
+            }
+          },
+          {
+            "id": "summary-card",
+            "caption": "KPI summary card",
+            "alt": "Summary metric card",
+            "graphicPart": {
+              "role": "kpi-card",
+              "kind": "graphic.card",
+              "brief": {
+                "title": "Cold Mirror Availability",
+                "kicker": "STATUS",
+                "number": { "value": "100%" },
+                "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+              }
+            }
+          },
+          {
+            "id": "callout-markup",
+            "caption": "Annotated verification flow",
+            "alt": "Callout markup graphic over generator dataflow diagram",
+            "graphicPart": {
+              "role": "region-markup",
+              "kind": "graphic.markup",
+              "inputPart": "flow-diagram",
+              "brief": {
+                "picture": "picture",
+                "items": [
+                  { "type": "arrow", "id": "a1", "from": [160, 220], "to": [460, 460], "color": "orange" },
+                  { "type": "callout", "id": "c1", "at": [500, 500], "labelAt": [760, 500], "text": "Pipeline stage checked", "color": "blue" }
+                ],
+                "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-29T12:09:00+00:00[UTC]"
+}

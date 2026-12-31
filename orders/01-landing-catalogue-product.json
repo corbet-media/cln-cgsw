@@ -1,0 +1,61 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000001",
+  "kind": "web.page",
+  "work": "nitram-landing",
+  "brief": {
+    "title": "Nitram",
+    "tagline": "Deterministic snapshot index for cold vaults",
+    "summary": "Verify read-only archives in one local pass without a daemon.",
+    "pageRole": "landing",
+    "catalogue": ["header.banner", "does.points", "why.reasons", "where.links", "footer.full"],
+    "project": {
+      "name": "nitram",
+      "kind": "tool",
+      "family": "forge",
+      "familyTitle": "Forge",
+      "description": "Deterministic snapshot index for cold vaults",
+      "version": "0.3.0",
+      "licence": "LGPL-3.0-only",
+      "language": "Rust",
+      "source": "https://example.invalid/forge/nitram",
+      "tagline": "Deterministic snapshot index for cold vaults",
+      "what": "Nitram builds SHA-256 content indexes over immutable backup trees.",
+      "points": [
+        {
+          "title": "Exact tree hashes",
+          "text": "Every file and symlink is keyed by SHA-256.",
+          "evidence": "nitram/tests/tree.rs"
+        }
+      ],
+      "problem": "Manual manifests drift across cold drives.",
+      "reasons": [
+        {
+          "text": "Zero runtime state required to verify a vault.",
+          "evidence": "nitram/README.md"
+        }
+      ],
+      "apply": "nitram verify /cold/vault",
+      "notfor": "Live multi-writer databases"
+    },
+    "sections": [
+      {
+        "id": "highlights",
+        "title": "Operational Guarantees",
+        "paragraphs": [
+          "Verification reads blocks sequentially and compares each content digest against the sealed index."
+        ]
+      }
+    ],
+    "redirects": [
+      { "from": "/download", "to": "/#highlights", "status": 308 }
+    ],
+    "rights": {
+      "holder": "House",
+      "license": "LGPL-3.0-only",
+      "territories": ["001"],
+      "audience": "engineers"
+    }
+  },
+  "requestedAt": "2026-12-29T12:00:00+00:00[UTC]"
+}

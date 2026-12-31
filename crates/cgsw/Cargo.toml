@@ -1,0 +1,22 @@
+[package]
+name = "cgsw"
+description = "The command: build, check, facts, prove, skill, serve."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "cgsw"
+path = "src/main.rs"
+
+[dependencies]
+cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "ca24ea9ea2e0bb3214ddbd9b7ba7e6aa788c7811" }
+cgswgen = { path = "../cgswgen" }
+cgswpages = { path = "../cgswpages" }
+cgswedge = { path = "../cgswedge" }
+serde_json.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

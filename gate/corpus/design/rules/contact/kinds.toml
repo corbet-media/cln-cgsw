@@ -1,0 +1,47 @@
+# Test kinds for the gate corpus: every kind of the contacts declaration, one invented icon.
+[calendar]
+label = "calendar"
+icon = "dot.svg"
+
+[phone]
+label = "phone"
+icon = "dot.svg"
+link = "tel:"
+
+[email]
+label = "email"
+icon = "dot.svg"
+link = "mailto:"
+
+[location]
+label = "location"
+icon = "dot.svg"
+
+[signal]
+label = "signal"
+icon = "dot.svg"
+
+[whatsapp]
+label = "whatsapp"
+icon = "dot.svg"
+
+[telegram]
+label = "telegram"
+icon = "dot.svg"
+
+[linkedin]
+label = "linkedin"
+icon = "dot.svg"
+
+[threema]
+label = "threema"
+icon = "dot.svg"
+
+[x]
+label = "x"
+icon = "dot.svg"
+
+[matrix]
+label = "matrix"
+icon = "dot.svg"
+

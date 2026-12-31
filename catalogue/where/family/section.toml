@@ -1,0 +1,4 @@
+kind = "where"
+label = "Where: the family"
+about = "The family and its sibling projects as a small grid."
+needs = ["family_title", "family_url", "siblings"]

@@ -1,0 +1,5 @@
+/* On a narrow phone, or with a wider typeface than ours, the links go below the name instead of out of the window. */
+.s-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; justify-content: space-between; align-items: center; padding: 1rem 0; }
+.s-nav .nav-brand { display: inline-flex; gap: .5rem; align-items: center; }
+.s-nav .nav-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.s-nav img { border-radius: var(--radius); }

@@ -1,0 +1,5 @@
+.s-ba { padding: 3rem 0; }
+.s-ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.s-ba-grid > div { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.s-ba-grid > div:last-child { border-color: var(--accent); }
+@media (max-width: 720px) { .s-ba-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,4 @@
+kind = "nav"
+label = "Navigation bar"
+about = "The project's mark and name on the left, links to what, why, where and contact on the right."
+needs = ["name"]

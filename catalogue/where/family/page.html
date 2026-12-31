@@ -1,0 +1,1 @@
+<section class="s-family container"><h2>Part of {{ f.family_title }}</h2><div class="s-family-grid">{% for s in f.siblings %}<a href="{{ s.url }}"><strong>{{ s.name }}</strong><span>{{ s.description }}</span></a>{% endfor %}</div><p><a href="{{ f.family_url }}">All projects of {{ f.family_title }}</a></p></section>

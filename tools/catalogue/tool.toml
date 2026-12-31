@@ -1,0 +1,7 @@
+contract = 1
+name = "catalogue"
+version = "0.1.0"
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
+state = "ready"
+needs = []
+kinds = ["web.page"]

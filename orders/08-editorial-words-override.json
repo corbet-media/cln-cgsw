@@ -1,0 +1,30 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000008",
+  "kind": "web.page",
+  "work": "calm-status-page",
+  "words": "light mode, 880px wide, subtle elevation",
+  "brief": {
+    "title": "Build Pipeline Status Summary",
+    "tagline": "Deterministic generator outputs and gate verification",
+    "pageRole": "product",
+    "sections": [
+      {
+        "id": "gates",
+        "title": "Verification Layers",
+        "paragraphs": [
+          "Format, brief rules, weight limits, card dimensions, palette tokens, and contrast checks execute directly in pure Rust.",
+          "External binaries for leak scanning, secret scanning, headless browser accessibility, and text classification report unproven when absent."
+        ]
+      }
+    ],
+    "footerNote": "Generated deterministically by cgsw.",
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "operators"
+    }
+  },
+  "requestedAt": "2026-12-29T12:07:00+00:00[UTC]"
+}

@@ -1,0 +1,4 @@
+kind = "footer"
+label = "Slim footer"
+about = "Licence and name on one line."
+needs = ["licence", "name"]

@@ -1,0 +1,9 @@
+# Test look for the gate corpus (invented).
+forbid = ["leverage"]
+[background]
+light = "#FFFFFF"
+dark = "#0B1120"
+[radius]
+soft = "10px"
+[pattern]
+none = "none"

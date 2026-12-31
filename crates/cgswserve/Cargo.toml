@@ -1,0 +1,21 @@
+[package]
+name = "cgswserve"
+description = "The Worker that serves the pages: the host chooses the site folder in the static assets, POST /mcp is answered by cgswedge from the site's prebuilt answers, and every request becomes one counter event."
+version = "0.1.0"
+edition = "2021"
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
+publish = false
+
+# Its own workspace: it builds for wasm32 only, with worker-build.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+worker = "0.10"
+cgswedge = { path = "../cgswedge" }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"

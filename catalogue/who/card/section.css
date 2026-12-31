@@ -1,0 +1,5 @@
+.s-card { padding: 3rem 0; }
+.s-card-lines { list-style: none; padding: 0; display: grid; gap: .4rem; }
+.s-card-lines a { color: var(--accent); }
+.s-card-channels { display: flex; gap: .9rem; flex-wrap: wrap; }
+.s-card .btn .icon { vertical-align: -3px; }

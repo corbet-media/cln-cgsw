@@ -1,0 +1,75 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000009",
+  "kind": "web.page",
+  "work": "line-contracted-core",
+  "brief": {
+    "title": "Cold Vault Telemetry",
+    "tagline": "Single-pass archival monitoring",
+    "pageRole": "product",
+    "hero": {
+      "eyebrow": "Telemetry",
+      "headline": "Monitor archival storage without agents",
+      "shortPart": {
+        "role": "hero-kicker",
+        "kind": "text.short",
+        "brief": {
+          "shortKind": "caption",
+          "topic": "Short product subcopy for cold vault telemetry",
+          "written": "Read-only block counters verified every hour.",
+          "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+        }
+      }
+    },
+    "sections": [
+      {
+        "id": "overview",
+        "title": "Architecture",
+        "textPart": {
+          "role": "overview-prose",
+          "kind": "text.passage",
+          "brief": {
+            "topic": "Explain single-pass content addressing",
+            "format": "prose",
+            "written": "Content digests verify every snapshot block without keeping a stateful daemon running.",
+            "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+          }
+        },
+        "figures": [
+          {
+            "id": "latency-chart",
+            "caption": "Verification latency across stages",
+            "alt": "Bar chart comparing stage latency",
+            "graphicPart": {
+              "role": "latency-svg",
+              "kind": "graphic.chart",
+              "brief": {
+                "chart": "bar",
+                "title": "Stage Latency",
+                "takeaway": "Digest comparison completes under twelve milliseconds.",
+                "series": [
+                  {
+                    "name": "Pass",
+                    "points": [
+                      { "x": "Read", "y": 4 },
+                      { "x": "Hash", "y": 11 },
+                      { "x": "Check", "y": 3 }
+                    ]
+                  }
+                ],
+                "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "engineers"
+    }
+  },
+  "requestedAt": "2026-12-29T12:08:00+00:00[UTC]"
+}

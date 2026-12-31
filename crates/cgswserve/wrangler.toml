@@ -1,0 +1,12 @@
+# Local preview only (`wrangler dev`). Routes and custom domains are declared elsewhere, never here.
+name = "cgswserve"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-10-18"
+
+[build]
+command = "worker-build --release"
+
+[assets]
+directory = "./site"  # the built hosts; for a local preview pass --assets DIR
+binding = "ASSETS"
+run_worker_first = true

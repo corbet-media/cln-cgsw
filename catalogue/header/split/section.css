@@ -1,0 +1,6 @@
+.s-split { background-image: var(--pattern); background-size: 22px 22px; }
+.s-split-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 2rem; align-items: center; text-align: left; }
+.s-split .eyebrow { color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.s-split-mark img { width: 100%; max-width: 220px; border-radius: var(--radius); }
+@media (max-width: 720px) { .s-split-grid { grid-template-columns: 1fr; } .s-split-mark { display: none; } }
+.s-split .cta { justify-content: flex-start; }

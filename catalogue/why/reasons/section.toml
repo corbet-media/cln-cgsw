@@ -1,0 +1,4 @@
+kind = "why"
+label = "Why: reasons"
+about = "Three reasons as a numbered list."
+needs = ["reasons"]

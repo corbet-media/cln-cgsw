@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ f.name }} · {{ f.tagline }}</title>
+<meta name="description" content="{{ f.tagline }}. {{ f.description }}">
+<link rel="canonical" href="{{ page.url }}">
+<link rel="alternate" type="text/markdown" href="/index.md" title="This page as Markdown">
+<link rel="alternate" type="application/json" href="/project.json" title="The facts as JSON">
+<link rel="describedby" href="/llms.txt">
+<meta property="og:title" content="{{ f.name }}: {{ f.tagline }}">
+<meta property="og:description" content="{{ f.description }}">
+<meta property="og:url" content="{{ page.url }}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{ page.url|safe }}card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ f.name }}: {{ f.tagline }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/sections.css">
+<link rel="stylesheet" href="/assets/look.css">
+<script type="application/ld+json">{{ page.jsonld|safe }}</script>
+</head>
+<body>
+{% for s in page.top %}{{ s|safe }}
+{% endfor %}<main>
+{% for s in page.main %}{{ s|safe }}
+{% endfor %}</main>
+{% for s in page.bottom %}{{ s|safe }}
+{% endfor %}<aside class="machine"><div class="container">For AI agents: the MCP endpoint is <code>{{ f.mcp_url }}</code> &middot; <a href="/llms.txt">llms.txt</a> &middot; <a href="/index.md">this page as Markdown</a></div></aside>
+</body>
+</html>

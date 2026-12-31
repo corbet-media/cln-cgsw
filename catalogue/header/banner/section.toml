@@ -1,0 +1,4 @@
+kind = "header"
+label = "Banner header"
+about = "A full-width band in the accent with the name and tagline."
+needs = ["name", "tagline"]

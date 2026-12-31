@@ -1,0 +1,4 @@
+kind = "who"
+label = "Who: a line of icons"
+about = "One compact line: the project mail, then every channel (the booking link first) as an icon."
+needs = ["contact", "name"]

@@ -1,0 +1,36 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000004",
+  "kind": "web.page",
+  "work": "pack-protocol-docs",
+  "brief": {
+    "title": "Archive Envelope Format v2",
+    "tagline": "Self-describing container specification",
+    "pageRole": "docs",
+    "sections": [
+      {
+        "id": "header-layout",
+        "title": "Header Layout",
+        "paragraphs": [
+          "Every archive begins with a fixed 32-byte header containing the signature bytes, format version, and SHA-256 payload digest."
+        ],
+        "code": "header[8] | version[u16] | flags[u16] | digest[32]"
+      },
+      {
+        "id": "cli-check",
+        "title": "Validation Command",
+        "paragraphs": [
+          "Verify any container offline before unpacking into a workspace."
+        ],
+        "code": "archpack check archive.v2"
+      }
+    ],
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "developers"
+    }
+  },
+  "requestedAt": "2026-12-29T12:03:00+00:00[UTC]"
+}

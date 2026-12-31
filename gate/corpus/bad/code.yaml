@@ -1,0 +1,24 @@
+# expect: code
+kind: module set
+tagline: Bounded journals for small NixOS machines
+what: nixdemo keeps a small machine's journal bounded and cleans old generations every week, so a small disk does not fill up while nobody looks at it.
+points:
+  - title: Bounded journal
+    text: The journal of a small machine stays within its bound instead of growing until the disk is full.
+    evidence: keeps a small machine's journal bounded
+  - title: Weekly cleanup
+    text: Old generations are cleaned every week without anybody having to remember to do it.
+    evidence: cleans old generations every week
+  - title: A report per run
+    text: After every cleanup run a short report is written, so the result can be read later.
+    evidence: It writes a short report after every cleanup run.
+problem: A small machine runs for months without attention, its journal grows and old generations pile up until the disk is full one day.
+reasons:
+  - text: Import only the module you need; the modules do not depend on each other.
+    evidence: The modules are independent.
+  - text: The journal stays bounded on machines with little disk space.
+    evidence: keeps a small machine's journal bounded
+  - text: Every cleanup run leaves a short report behind for later.
+    evidence: It writes a short report after every cleanup run.
+apply: Import `nixdemo.nixosModules.small` into the host's modules and set `nixdemo.small.aggressive = true;` in its configuration. The modules are independent, so a host imports only what it uses.
+notfor: It does not deliver updates; the README leaves delivery to another project.

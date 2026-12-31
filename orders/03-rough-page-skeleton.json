@@ -1,0 +1,28 @@
+{
+  "contract": 1,
+  "order": "01951000-0000-7000-8000-000000000003",
+  "kind": "web.page",
+  "rough": true,
+  "work": "rough-landing-skeleton",
+  "brief": {
+    "title": "Quarterly Hardware Landing",
+    "tagline": "Rough structural skeleton before final copy",
+    "sections": [
+      {
+        "id": "summary",
+        "title": "Summary"
+      },
+      {
+        "id": "details",
+        "title": "Technical Details"
+      }
+    ],
+    "rights": {
+      "holder": "House",
+      "license": "LGPL-3.0-only",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-29T12:02:00+00:00[UTC]"
+}

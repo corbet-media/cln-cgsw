@@ -1,0 +1,3 @@
+.s-banner { background: var(--accent); color: var(--accent-text); padding: 4rem 0; }
+.s-banner h1, .s-banner p { color: var(--accent-text); margin: 0; }
+.s-banner p { font-size: 1.25rem; margin-top: .5rem; }

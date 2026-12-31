@@ -1,0 +1,4 @@
+kind = "does"
+label = "What it does, as a paragraph"
+about = "The two or three sentences of what it does, set large."
+needs = ["what"]

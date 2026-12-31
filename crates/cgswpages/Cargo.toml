@@ -1,0 +1,22 @@
+[package]
+name = "cgswpages"
+description = "The pages platform: catalogue, fields, facts, meta-designs, seeded variation, rendering, outputs and the gate."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cgswedge = { path = "../cgswedge" }
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+serde-saphyr.workspace = true
+minijinja.workspace = true
+sha2.workspace = true
+regex.workspace = true
+ureq.workspace = true
+resvg.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,7 @@
+/* Test base for the gate corpus (invented): the tokens the platform and the sections read, in both themes. */
+:root { --accent: #000; --bg: #ffffff; --text: #1a202c; --text-dim: #5a6577; --border: #e2e8f0; }
+/* As the real base sheet: dark follows the visitor's setting too, not only an explicit choice. */
+@media (prefers-color-scheme: dark) { :root { --bg: #0b1120; --text: #e2e8f0; --text-dim: #8892a6; --border: #1f2937; } }
+:root[data-theme="dark"] { --bg: #0b1120; --text: #e2e8f0; --text-dim: #8892a6; --border: #1f2937; }
+body { background: var(--bg); color: var(--text); }
+a { color: var(--accent); }

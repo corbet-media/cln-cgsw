@@ -1,0 +1,4 @@
+kind = "header"
+label = "Minimal header"
+about = "Name and tagline only, left-aligned, no pattern."
+needs = ["name", "tagline"]
