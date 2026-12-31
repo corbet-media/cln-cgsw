@@ -15,6 +15,10 @@ pub const HEIGHT: u32 = 630;
 
 /// The right edge the text must stay inside, in card pixels.
 const RIGHT_LIMIT: f32 = 1110.0;
+/// The one family of a site build's card, kept in `platform/fonts/`. A site build asks the door
+/// for nothing (the web repositories call it as it is), so it has no design's faces to take; the
+/// generator's card does take the page's. These files can go once a site build asks the door
+/// (`--door`) and the web repositories pass it, which comes with the hand-over to web.
 const FAMILY: &str = "Liberation Sans";
 
 /// What a card shows: text of the page and its colours (`#RRGGBB`, solved by the variation).
@@ -86,6 +90,7 @@ fn svg(template: &str, c: &Card, title_size: u32, line_size: u32) -> Result<Stri
             bg => c.background, accent => c.accent, fg => fg,
             eyebrow => xml(&c.family_title.to_uppercase()), name => xml(c.name), host => xml(c.host),
             title_size => title_size, title_y => 140 + title_size + 30,
+            text_family => FAMILY, headline_family => FAMILY, logo => (),
             lines => lines, line_size => line_size, line_y => 140 + title_size + 30 + line_size + 40, line_step => line_size * 13 / 10,
         })
         .map_err(err)

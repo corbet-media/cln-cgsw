@@ -14,15 +14,15 @@ path = "../../tools/catalogue/main.rs"
 
 [dependencies]
 # Root media kit, nouns, store, door, parts, CLI, tools port.
-cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "00b3db37baebf3a20a932cdb8a46696a62134002" }
+cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10", features = ["cut"] }
 # Root colour math (sRGB/RGBA, WCAG 2 contrast, OKLab).
-cgs-colour = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "00b3db37baebf3a20a932cdb8a46696a62134002" }
+cgs-colour = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10" }
 # Root SVG-to-PNG converter (`SvgPng`) and PNG dimension inspection (`picture_size`).
-cgs-convert = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "00b3db37baebf3a20a932cdb8a46696a62134002" }
+cgs-convert = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10" }
 # The rule by which an entry one only points to counts, shared by all generators.
-cgs-design = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "00b3db37baebf3a20a932cdb8a46696a62134002" }
+cgs-design = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10" }
 # Root shared cdst tone resolution and code checks.
-cgs-tone = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "00b3db37baebf3a20a932cdb8a46696a62134002" }
+cgs-tone = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10" }
 cgswedge = { path = "../cgswedge" }
 cgswpages = { path = "../cgswpages" }
 minijinja.workspace = true
@@ -35,9 +35,11 @@ sha2.workspace = true
 toml.workspace = true
 
 [build-dependencies]
-cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "00b3db37baebf3a20a932cdb8a46696a62134002" }
+cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10" }
 
 [dev-dependencies]
+# Fonts for the tests to draw with; a real order gets them with its design.
+cgs-testfonts = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10" }
 jsonschema = { version = "0.68", default-features = false }
 
 [lints]

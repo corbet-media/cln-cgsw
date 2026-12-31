@@ -228,8 +228,8 @@ fn plan_compile_contracts_parts_collects_marks_and_renders_deterministic_outputs
         "spec section mark recorded"
     );
 
-    let first = render::render_plan(&outcome.plan).expect("render first pass");
-    let second = render::render_plan(&outcome.plan).expect("render second pass");
+    let first = render::render_plan(&crate::drawable(&outcome.plan)).expect("render first pass");
+    let second = render::render_plan(&crate::drawable(&outcome.plan)).expect("render second pass");
     assert_eq!(
         first.page, second.page,
         "HTML page bytes must be deterministic"
@@ -374,9 +374,12 @@ fn catalogue_tool_binary_reports_facts_and_builds_plan_deterministically() {
         None,
     )
     .expect("compile plan without parts");
-    let plan_bytes = serde_json::to_vec_pretty(&outcome.plan).unwrap();
+    let plan = crate::drawable(&outcome.plan);
+    let plan_bytes = serde_json::to_vec_pretty(&plan).unwrap();
 
     let tmp = temp_dir("tool-bin");
+    // The files the plan names lie beside it, where the generator puts them.
+    cgswgen::design_files::write(&plan, &tmp).unwrap();
     let plan_path = tmp.join("plan.json");
     let out_1 = tmp.join("out1");
     let out_2 = tmp.join("out2");
@@ -525,14 +528,14 @@ fn script_dialogue_card_overflow_missing_input_and_manifest_checks() {
         "text.script JSON must format as dialogue: {:?}",
         compiled.plan.sections[0].paragraphs
     );
-    let err =
-        render::render_plan(&compiled.plan).expect_err("oversized title must refuse card fit");
+    let err = render::render_plan(&crate::drawable(&compiled.plan))
+        .expect_err("oversized title must refuse card fit");
     assert!(err.reason.contains("does not fit 1200x630"));
 
     // 32 wide 'M' glyphs must refuse rather than clipping past 1200px width.
     let mut wide_m_plan = compiled.plan.clone();
     wide_m_plan.card_title = "M".repeat(32);
-    let m_err = render::render_plan(&wide_m_plan)
+    let m_err = render::render_plan(&crate::drawable(&wide_m_plan))
         .expect_err("32 uppercase M glyphs must refuse rather than clip 1200px card");
     assert!(m_err.reason.contains("does not fit 1200x630"));
 
@@ -619,7 +622,7 @@ fn script_dialogue_card_overflow_missing_input_and_manifest_checks() {
     )
     .unwrap();
     assert_eq!(fallback_out.plan.page_role, "article");
-    let rendered_fallback = render::render_plan(&fallback_out.plan).unwrap();
+    let rendered_fallback = render::render_plan(&crate::drawable(&fallback_out.plan)).unwrap();
     let html_fb = std::str::from_utf8(&rendered_fallback.page).unwrap();
     assert!(html_fb.contains(r#"content="article""#));
     assert!(
@@ -665,7 +668,12 @@ fn lead_and_code_plan() -> WebPagePlan {
 }
 
 fn html(plan: &WebPagePlan) -> String {
-    String::from_utf8(render::render_plan(plan).expect("render").page).expect("UTF-8 page")
+    String::from_utf8(
+        render::render_plan(&crate::drawable(plan))
+            .expect("render")
+            .page,
+    )
+    .expect("UTF-8 page")
 }
 
 /// `cwbq` refused a documentation page: at 360px its code block scrolled sideways and a
@@ -702,4 +710,114 @@ fn the_line_under_the_headline_is_set_in_ink() {
 
     plan.style.web.band_polarity = "hero-only-dark".to_owned();
     assert!(no_colour_of_its_own(&html(&plan)));
+}
+
+#[test]
+fn the_brands_logo_is_on_the_card_and_in_place_of_the_placeholder_mark() {
+    let brief = json!({
+        "title": "House Page",
+        "tagline": "A page under a brand with a logo",
+        "sections": [{ "id": "intro", "title": "Introduction", "paragraphs": ["Plain copy."] }],
+        "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+    });
+    let order = make_order(
+        "0194b1a0-0000-7000-8000-0000000000a1",
+        brief.as_object().unwrap().clone(),
+    );
+    let outcome = plan::compile_inputs(
+        &order,
+        &BTreeMap::new(),
+        cgswgen::usual::copy(),
+        &BTreeMap::new(),
+        &[],
+        None,
+        None,
+    )
+    .expect("compile");
+    let square = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#ff0000"/></svg>"##;
+    let wide = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 10"><rect width="40" height="10" fill="#ff0000"/></svg>"##;
+    let plain = crate::drawable(&outcome.plan);
+    let marked = crate::drawable_with(
+        &outcome.plan,
+        &[
+            ("brand", "icon-light.svg", square),
+            ("brand", "horizontal-light.svg", wide),
+        ],
+    );
+    let without = render::render_plan(&plain).expect("render without a logo");
+    let with = render::render_plan(&marked).expect("render with a logo");
+    assert_ne!(without.card, with.card, "the card shows the logo");
+    // The page's favicon and marks are the brand's icon, not the placeholder.
+    let page = String::from_utf8(with.page).unwrap();
+    let icon = format!("data:image/svg+xml;base64,{}", plan::encode_base64(square));
+    assert!(page.contains(&icon));
+    assert_ne!(page.as_bytes(), without.page);
+}
+
+#[test]
+fn a_page_that_names_a_family_with_a_file_brings_its_faces_and_a_usual_page_brings_none() {
+    let brief = json!({
+        "title": "Faces",
+        "tagline": "Ärger im Büro",
+        "summary": "A summary.",
+        "sections": [{ "id": "intro", "title": "Introduction", "paragraphs": ["Plain copy."] }],
+        "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "general" }
+    });
+    let order = make_order(
+        "0194b1a0-0000-7000-8000-0000000000a2",
+        brief.as_object().unwrap().clone(),
+    );
+    let outcome = plan::compile_inputs(
+        &order,
+        &BTreeMap::new(),
+        cgswgen::usual::copy(),
+        &BTreeMap::new(),
+        &[],
+        None,
+        None,
+    )
+    .expect("compile");
+
+    // Nothing named: the usual lists ask for kinds of letters only.
+    let usual = render::render_plan(&crate::drawable(&outcome.plan)).expect("render usual");
+    assert!(usual.faces.is_empty());
+    assert!(
+        !String::from_utf8(usual.page)
+            .unwrap()
+            .contains("@font-face")
+    );
+
+    let mut named = outcome.plan.clone();
+    named.style.look.body_face = vec!["Noto Sans".to_owned(), "sans-serif".to_owned()];
+    named.style.look.mono_face = vec!["Noto Sans Mono".to_owned()];
+    let named = crate::drawable(&named);
+    let out = render::render_plan(&named).expect("render named");
+    assert!(out.uncut.is_empty(), "{:?}", out.uncut);
+    let page = String::from_utf8(out.page).unwrap();
+    let manifest = String::from_utf8(out.manifest).unwrap();
+    // This page shows no code, so the mono face stays at home.
+    assert!(!out.faces.is_empty());
+    for face in &out.faces {
+        assert!(face.path.starts_with("fonts/NotoSans-"), "{}", face.path);
+        assert!(page.contains(&format!("url(\"{}\")", face.path)));
+        assert!(manifest.contains(&face.path));
+    }
+    assert!(page.contains("font-display: swap"));
+    let regular = out.faces.iter().map(|face| face.bytes.len()).min().unwrap();
+    assert!(regular < cgs_testfonts::SANS_REGULAR.len() / 4, "{regular}");
+
+    // A design that asks for the reader's own faces alone gets no file.
+    let mut barred = named.clone();
+    barred.style.web.faces_barred = true;
+    let barred = crate::drawable(&barred);
+    assert!(render::render_plan(&barred).unwrap().faces.is_empty());
+
+    // The tool reads the plan and the files beside it in another process.
+    let dir = temp_dir("page-faces");
+    cgswgen::design_files::write(&named, &dir).unwrap();
+    let mut read: cgswgen::plan::WebPagePlan =
+        serde_json::from_slice(&serde_json::to_vec(&named).unwrap()).unwrap();
+    cgswgen::design_files::read(&mut read, &dir).unwrap();
+    assert_eq!(render::render_plan(&read).unwrap().faces, out.faces);
+    let _ = std::fs::remove_dir_all(&dir);
 }

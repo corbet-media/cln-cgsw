@@ -132,9 +132,8 @@ fn cgsw_cli_keeps_old_facts_serves_declaration_schema_and_runs_via_cli_tools() {
         None => std::ffi::OsString::from(&bin_dir),
     };
     let door_file = tmp.join("bundle.json");
-    std::fs::write(
-        &door_file,
-        serde_json::to_vec(&json!({
+    // As a real door hands it over: the answer, and the files of its fonts beside it.
+    cgs_testfonts::save(&door_file, &json!({
             "contract": CONTRACT,
             "query": { "kind": "web.page" },
             "layers": [],
@@ -158,10 +157,7 @@ fn cgsw_cli_keeps_old_facts_serves_declaration_schema_and_runs_via_cli_tools() {
                     "examples": []
                 }
             }
-        }))
-        .unwrap(),
-    )
-    .unwrap();
+        }), &[]).unwrap();
     let order_file = tmp.join("order.json");
     std::fs::write(
         &order_file,

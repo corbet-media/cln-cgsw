@@ -13,11 +13,6 @@ pub const PLATFORM_PAGE_CSS: &str = include_str!("../../../platform/page.css");
 pub const PLATFORM_TWIN_MD: &str = include_str!("../../../platform/twin.md");
 pub const PLATFORM_CARD_SVG: &str = include_str!("../../../platform/card.svg");
 
-pub const FONT_LIBERATION_REGULAR: &[u8] =
-    include_bytes!("../../../platform/fonts/LiberationSans-Regular.ttf");
-pub const FONT_LIBERATION_BOLD: &[u8] =
-    include_bytes!("../../../platform/fonts/LiberationSans-Bold.ttf");
-
 /// Embedded default brand mark SVG used when no custom mark is supplied by design/inputs.
 pub const DEFAULT_MARK_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="4" y="4" width="56" height="56" rx="12" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="12" fill="currentColor"/></svg>"#;
 
@@ -83,10 +78,8 @@ pub fn embedded_catalogue() -> Result<Catalogue> {
         skeleton: PLATFORM_PAGE_HTML.to_owned(),
         twin: PLATFORM_TWIN_MD.to_owned(),
         card_svg: PLATFORM_CARD_SVG.to_owned(),
-        fonts: vec![
-            FONT_LIBERATION_REGULAR.to_vec(),
-            FONT_LIBERATION_BOLD.to_vec(),
-        ],
+        // A card takes its faces from the design (`design_files`).
+        fonts: Vec::new(),
         platform_css: PLATFORM_PAGE_CSS.to_owned(),
         contacts,
     })

@@ -224,6 +224,8 @@ fn count_body_sections(html: &str) -> Option<u32> {
 
 fn safe_stage_dir(label: &str, made: &Made) -> std::result::Result<UniqueTempDir, String> {
     let tmp = UniqueTempDir::new(label).map_err(|e| e.reason)?;
+    let listed = output_by_role(made, "manifest")
+        .and_then(|man| serde_json::from_slice::<WebManifest>(&man.bytes).ok());
     for out in &made.outputs {
         let name = match out.role.as_str() {
             "page" => "index.html",
@@ -231,6 +233,25 @@ fn safe_stage_dir(label: &str, made: &Made) -> std::result::Result<UniqueTempDir
             "card" => "card.png",
             "answers" => "answers.json",
             "manifest" => "manifest.json",
+            // A face the page brings lies where the manifest says, or the staged page does not
+            // find it.
+            "font" => {
+                let digest = sha256_digest(&out.bytes);
+                let path = listed
+                    .iter()
+                    .flat_map(|manifest| &manifest.files)
+                    .find(|file| file.digest == digest)
+                    .map(|file| &file.path)
+                    .ok_or("a font output the manifest does not list")?;
+                let name = path
+                    .strip_prefix("fonts/")
+                    .filter(|name| !name.contains(['/', '\\']) && !name.starts_with('.'))
+                    .ok_or_else(|| format!("unsafe font path {path:?}"))?;
+                let folder = tmp.path().join("fonts");
+                std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+                std::fs::write(folder.join(name), &out.bytes).map_err(|e| e.to_string())?;
+                continue;
+            }
             other => {
                 if other.is_empty()
                     || other.contains('/')
@@ -403,6 +424,22 @@ impl Check for FormatCheck {
                     .filter_map(|(path, opt)| opt.map(|b| (path, b)))
                     .collect();
                     for file in &m.files {
+                        if file.path.starts_with("fonts/")
+                            && !made.outputs.iter().any(|out| {
+                                out.role == "font" && sha256_digest(&out.bytes) == file.digest
+                            })
+                        {
+                            faults.push(
+                                Fault::new(
+                                    format!(
+                                        "manifest lists {}: no output has its bytes",
+                                        file.path
+                                    ),
+                                    "emit every face the manifest lists",
+                                )
+                                .with_place("manifest"),
+                            );
+                        }
                         if let Some(actual_bytes) = role_to_bytes.get(file.path.as_str()) {
                             let expected_digest = sha256_digest(actual_bytes);
                             if file.digest != expected_digest {
@@ -550,12 +587,14 @@ impl Check for SizeCheck {
             && let Some(page) = output_by_role(made, "page")
         {
             let max_bytes = usize::try_from(budget_kb).unwrap_or(usize::MAX) * 1024;
-            if page.bytes.len() > max_bytes {
+            // The faces the page brings are part of what a reader loads.
+            let faces = made.outputs.iter().filter(|out| out.role == "font");
+            let size = page.bytes.len() + faces.map(|out| out.bytes.len()).sum::<usize>();
+            if size > max_bytes {
                 faults.push(
                     Fault::new(
                         format!(
-                            "page size {} bytes exceeds web.weight-budget ({} KB = {max_bytes} bytes)",
-                            page.bytes.len(),
+                            "page size {size} bytes exceeds web.weight-budget ({} KB = {max_bytes} bytes)",
                             budget_kb
                         ),
                         "reduce inline asset weight or raise budget",

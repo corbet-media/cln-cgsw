@@ -26,6 +26,8 @@ pub struct BrandStyle {
     pub slogan: Option<String>,
     pub short_name: Option<String>,
     pub min_size_px: Option<u32>,
+    /// Free space around the logo, in logo heights.
+    pub clear_space: Option<f64>,
     pub accent: Option<String>,
     pub ground: Option<String>,
     pub ink: Option<String>,
@@ -112,6 +114,10 @@ pub struct WebStyle {
     pub weight_budget_kb: Option<u32>,
     pub script_budget: String,
     pub font_loading: String,
+    /// The design itself says `font-loading = "system-only"`: the page declares no face. That it
+    /// is also the usual value bars nothing, or a look that names a family would never be seen.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub faces_barred: bool,
     pub share_card: String,
     pub machine_views: Vec<String>,
 }
@@ -892,6 +898,10 @@ impl ResolvedWebStyle {
                     "expected positive integer px",
                 );
             }
+            if let Some(v) = f64_field(b, "clear-space").filter(|v| (0.0..=4.0).contains(v)) {
+                brand.clear_space = Some(v);
+                rec(&mut used, "clear-space");
+            }
             if let Some(v) = str_field(b, "accent").and_then(|s| valid_hex(&s)) {
                 brand.accent = Some(v);
                 rec(&mut used, "accent");
@@ -1074,6 +1084,7 @@ impl ResolvedWebStyle {
                 &mut used,
                 &mut not_followed,
             );
+            web.faces_barred = str_field(w, "font-loading").as_deref() == Some("system-only");
         }
 
         // 4. UI

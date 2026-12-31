@@ -11,6 +11,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use cgs::{Refusal, Result};
 use cgswgen::assets;
+use cgswgen::design_files;
 use cgswgen::plan::WebPagePlan;
 use cgswgen::render;
 use serde_json::json;
@@ -111,8 +112,14 @@ fn cmd_build(args: &[String]) -> Result<i32> {
     }
     let plan_bytes = std::fs::read(plan_path)
         .map_err(|e| Refusal::unavailable(format!("{plan_path_str}: {e}")))?;
-    let plan: WebPagePlan = serde_json::from_slice(&plan_bytes)
+    let mut plan: WebPagePlan = serde_json::from_slice(&plan_bytes)
         .map_err(|e| Refusal::invalid(format!("invalid WebPagePlan JSON: {e}")))?;
+    // The fonts and logo the plan names lie beside it.
+    let beside = plan_path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    design_files::read(&mut plan, beside)?;
 
     let rendered = render::render_plan(&plan)?;
     let out = Path::new(&out_dir_str);
@@ -123,6 +130,9 @@ fn cmd_build(args: &[String]) -> Result<i32> {
     write_atomic(out, "card.png", &rendered.card)?;
     write_atomic(out, "answers.json", &rendered.answers)?;
     write_atomic(out, "manifest.json", &rendered.manifest)?;
+    for face in &rendered.faces {
+        write_atomic(out, &face.path, &face.bytes)?;
+    }
 
     let result_json = json!({
         "tool": "catalogue",
@@ -135,7 +145,8 @@ fn cmd_build(args: &[String]) -> Result<i32> {
             "answers": "answers.json",
             "manifest": "manifest.json"
         },
-        "marks": plan.marks
+        "marks": plan.marks,
+        "uncut": rendered.uncut
     });
     let mut result_bytes = serde_json::to_vec_pretty(&result_json)
         .map_err(|e| Refusal::unavailable(format!("serialize result.json: {e}")))?;

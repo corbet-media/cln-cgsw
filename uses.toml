@@ -9,10 +9,11 @@ polarity = "Sets fallback light or dark polarity when look.polarity is unset."
 display-face = "Sets fallback display font stack when look.display-face is unset."
 body-face = "Sets fallback body font stack when look.body-face is unset."
 mono-face = "Sets fallback monospace font stack when look.mono-face is unset."
-display-name = "Renders full brand display name in header/footer and checks w.brand_text."
+display-name = "Renders full brand display name in header/footer (the alternative text where a logo stands for it) and checks w.brand_text."
 slogan = "Renders brand slogan in header/hero when set and checks w.brand_text."
 short-name = "Renders compact brand name in nav/footer stamp and checks w.brand_text."
-min-size-px = "Sets minimum rendered brand mark height in CSS px."
+min-size-px = "Sets minimum rendered brand mark height in CSS px, on the page and on the preview card."
+clear-space = "Keeps this many logo heights free beside the logo on the preview card."
 
 [category.look]
 brand = "Resolves referenced cdsb brand entry when no top-level brand entry overrides it."

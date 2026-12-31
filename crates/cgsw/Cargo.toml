@@ -11,12 +11,16 @@ name = "cgsw"
 path = "src/main.rs"
 
 [dependencies]
-cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "00b3db37baebf3a20a932cdb8a46696a62134002" }
+cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10" }
 cgswgen = { path = "../cgswgen" }
 cgswpages = { path = "../cgswpages" }
 cgswedge = { path = "../cgswedge" }
 serde_json.workspace = true
 serde.workspace = true
+
+[dev-dependencies]
+# Fonts for the tests to draw with; a real order gets them with its design.
+cgs-testfonts = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "e5a8e7a621e699c6f0c8738c790c95b16110dc10" }
 
 [lints]
 workspace = true

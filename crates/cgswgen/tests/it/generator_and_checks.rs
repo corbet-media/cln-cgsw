@@ -30,14 +30,17 @@ fn temp_dir(label: &str) -> PathBuf {
 
 struct EmptyDoor;
 impl Door for EmptyDoor {
-    fn bundle(&self, _query: &Query) -> Result<Bundle> {
-        Bundle::from_value(json!({
-            "contract": CONTRACT,
-            "query": { "kind": "web.page" },
-            "layers": [],
-            "pieces": [],
-            "entries": {}
-        }))
+    fn bundle(&self, query: &Query) -> Result<Bundle> {
+        crate::bundle_with_fonts(
+            &json!({
+                "contract": CONTRACT,
+                "query": { "kind": "web.page" },
+                "layers": [],
+                "pieces": [],
+                "entries": {}
+            }),
+            query,
+        )
     }
 
     fn as_sync(&self) -> Option<&(dyn Door + Send + Sync)> {
@@ -229,7 +232,8 @@ fn catalogue_local_tools() -> LocalTools {
             extra: Map::new(),
         }),
         |plan_val, out_dir| {
-            let plan: plan::WebPagePlan = serde_json::from_value(plan_val.clone()).unwrap();
+            let mut plan: plan::WebPagePlan = serde_json::from_value(plan_val.clone()).unwrap();
+            cgswgen::design_files::read(&mut plan, out_dir)?;
             let rendered = render::render_plan(&plan)?;
             std::fs::create_dir_all(out_dir).unwrap();
             std::fs::write(out_dir.join("index.html"), &rendered.page).unwrap();
@@ -523,7 +527,8 @@ fn pure_checks_catch_script_digest_contrast_dimensions_layout_and_marks_faults()
             extra: Map::new(),
         }),
         |plan_val, out_dir| {
-            let plan: plan::WebPagePlan = serde_json::from_value(plan_val.clone()).unwrap();
+            let mut plan: plan::WebPagePlan = serde_json::from_value(plan_val.clone()).unwrap();
+            cgswgen::design_files::read(&mut plan, out_dir)?;
             let rendered = render::render_plan(&plan)?;
             let broken_html = std::str::from_utf8(&rendered.page)
                 .unwrap()
@@ -599,7 +604,7 @@ fn brand_catalogue_hero_collision_dark_look_and_catalogue_section_budget_all_pas
         extra_web: Option<Value>,
     }
     impl Door for BrandDarkDoor {
-        fn bundle(&self, _q: &Query) -> Result<Bundle> {
+        fn bundle(&self, q: &Query) -> Result<Bundle> {
             let mut entries = serde_json::Map::new();
             entries.insert(
                 "brand".to_owned(),
@@ -643,13 +648,16 @@ fn brand_catalogue_hero_collision_dark_look_and_catalogue_section_budget_all_pas
             if let Some(w) = &self.extra_web {
                 entries.insert("web".to_owned(), w.clone());
             }
-            Bundle::from_value(json!({
-                "contract": CONTRACT,
-                "query": { "kind": "web.page" },
-                "layers": [],
-                "pieces": [],
-                "entries": entries
-            }))
+            crate::bundle_with_fonts(
+                &json!({
+                    "contract": CONTRACT,
+                    "query": { "kind": "web.page" },
+                    "layers": [],
+                    "pieces": [],
+                    "entries": entries
+                }),
+                q,
+            )
         }
         fn as_sync(&self) -> Option<&(dyn Door + Send + Sync)> {
             Some(self)
@@ -847,27 +855,30 @@ fn weight_budget_check_refuses_oversized_standalone_page() {
 
     struct TightBudgetDoor;
     impl Door for TightBudgetDoor {
-        fn bundle(&self, _q: &Query) -> Result<Bundle> {
-            Bundle::from_value(json!({
-                "contract": CONTRACT,
-                "query": { "kind": "web.page" },
-                "layers": [],
-                "pieces": [],
-                "entries": {
-                    "web": {
-                        "piece": "cdsw",
-                        "commit": "1111111111111111111111111111111111111111",
-                        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-                        "asked": "tiny",
-                        "resolved": "tiny",
-                        "about": "1 KB cap",
-                        "state": "agreed",
-                        "fields": [{ "id": "weight-budget", "value": 1, "level": "entry", "about": "1kb limit" }],
-                        "words": [],
-                        "examples": []
+        fn bundle(&self, q: &Query) -> Result<Bundle> {
+            crate::bundle_with_fonts(
+                &json!({
+                    "contract": CONTRACT,
+                    "query": { "kind": "web.page" },
+                    "layers": [],
+                    "pieces": [],
+                    "entries": {
+                        "web": {
+                            "piece": "cdsw",
+                            "commit": "1111111111111111111111111111111111111111",
+                            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                            "asked": "tiny",
+                            "resolved": "tiny",
+                            "about": "1 KB cap",
+                            "state": "agreed",
+                            "fields": [{ "id": "weight-budget", "value": 1, "level": "entry", "about": "1kb limit" }],
+                            "words": [],
+                            "examples": []
+                        }
                     }
-                }
-            }))
+                }),
+                q,
+            )
         }
         fn as_sync(&self) -> Option<&(dyn Door + Send + Sync)> {
             Some(self)

@@ -210,33 +210,38 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "cgs"
-version = "0.5.0"
-source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=00b3db37baebf3a20a932cdb8a46696a62134002#00b3db37baebf3a20a932cdb8a46696a62134002"
+version = "0.7.0"
+source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=e5a8e7a621e699c6f0c8738c790c95b16110dc10#e5a8e7a621e699c6f0c8738c790c95b16110dc10"
 dependencies = [
+ "base64",
  "cal",
  "cgse",
  "declaration",
  "emit",
  "jsonschema",
+ "read-fonts",
+ "roxmltree",
  "rustix",
  "schemars",
  "serde",
  "serde_json",
  "sha2",
+ "skera",
  "toml",
+ "unicode-normalization",
  "unicode-segmentation",
  "words",
 ]
 
 [[package]]
 name = "cgs-colour"
-version = "0.5.0"
-source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=00b3db37baebf3a20a932cdb8a46696a62134002#00b3db37baebf3a20a932cdb8a46696a62134002"
+version = "0.7.0"
+source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=e5a8e7a621e699c6f0c8738c790c95b16110dc10#e5a8e7a621e699c6f0c8738c790c95b16110dc10"
 
 [[package]]
 name = "cgs-convert"
-version = "0.5.0"
-source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=00b3db37baebf3a20a932cdb8a46696a62134002#00b3db37baebf3a20a932cdb8a46696a62134002"
+version = "0.7.0"
+source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=e5a8e7a621e699c6f0c8738c790c95b16110dc10#e5a8e7a621e699c6f0c8738c790c95b16110dc10"
 dependencies = [
  "cal",
  "data-url",
@@ -253,8 +258,8 @@ dependencies = [
 
 [[package]]
 name = "cgs-design"
-version = "0.5.0"
-source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=00b3db37baebf3a20a932cdb8a46696a62134002#00b3db37baebf3a20a932cdb8a46696a62134002"
+version = "0.7.0"
+source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=e5a8e7a621e699c6f0c8738c790c95b16110dc10#e5a8e7a621e699c6f0c8738c790c95b16110dc10"
 dependencies = [
  "cgs",
  "cgs-colour",
@@ -264,9 +269,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cgs-testfonts"
+version = "0.7.0"
+source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=e5a8e7a621e699c6f0c8738c790c95b16110dc10#e5a8e7a621e699c6f0c8738c790c95b16110dc10"
+dependencies = [
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "cgs-tone"
-version = "0.5.0"
-source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=00b3db37baebf3a20a932cdb8a46696a62134002#00b3db37baebf3a20a932cdb8a46696a62134002"
+version = "0.7.0"
+source = "git+https://git.corbet.ch/corbet-media/cln-cgs.git?rev=e5a8e7a621e699c6f0c8738c790c95b16110dc10#e5a8e7a621e699c6f0c8738c790c95b16110dc10"
 dependencies = [
  "serde",
  "serde_json",
@@ -291,6 +305,7 @@ name = "cgsw"
 version = "0.1.0"
 dependencies = [
  "cgs",
+ "cgs-testfonts",
  "cgswedge",
  "cgswgen",
  "cgswpages",
@@ -314,6 +329,7 @@ dependencies = [
  "cgs-colour",
  "cgs-convert",
  "cgs-design",
+ "cgs-testfonts",
  "cgs-tone",
  "cgswedge",
  "cgswpages",
@@ -1628,6 +1644,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cec46f711611ccc34f2e73b2c8a1ae785dc993c84467a374c7f9f70cc30acfb5"
 
 [[package]]
+name = "skera"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02fa4a4dc04b2d2326e4cfdcf890234a58419d00953e512fbf2823d33965d26b"
+dependencies = [
+ "foldhash",
+ "hashbrown",
+ "read-fonts",
+ "skrifa",
+ "thiserror",
+ "write-fonts",
+]
+
+[[package]]
 name = "skrifa"
 version = "0.50.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1753,6 +1783,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "thiserror"
+version = "2.0.28"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4dc5c747d4823c24c0773989248e657999da4f3e6eba09d54d797c5f3f74dced"
+dependencies = [
+ "thiserror-impl",
+]
+
+[[package]]
+name = "thiserror-impl"
+version = "2.0.28"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "285a655135c72c8fd80c76908cedb9aeff76faef0b3dc113efee16578a50aa0d"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+ "unicode-ident",
+]
+
+[[package]]
 name = "tiny-skia"
 version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1855,6 +1906,15 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
 
 [[package]]
 name = "unicode-script"
@@ -2128,6 +2188,17 @@ source = "git+https://forge.corbet.ch/corbet-telemetry/cot.git?rev=913912da453af
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "write-fonts"
+version = "0.56.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "944049531d52f9002812ea9de23ec8aa4e9577a7bee6869a1d0f297c679817ea"
+dependencies = [
+ "font-types",
+ "log",
+ "read-fonts",
 ]
 
 [[package]]

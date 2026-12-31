@@ -338,8 +338,10 @@ fn every_uses_toml_field_is_followed_or_reported_as_not_followed() {
         card_tagline: "Verified styles".to_owned(),
         card_footer: "coverage".to_owned(),
         marks: Vec::new(),
+        files: Default::default(),
+        held: Default::default(),
     };
-    let out = render_plan(&plan).expect("render coverage plan");
+    let out = render_plan(&crate::drawable(&plan)).expect("render coverage plan");
     let html = String::from_utf8(out.page).expect("utf8 html");
     assert!(html.contains("--border-w: 0px"));
     assert!(html.contains("--accent-text: #112233"));
@@ -450,8 +452,10 @@ fn custom_dark_look_tokens_survive_in_root_and_data_theme_dark() {
         card_tagline: "Dark custom CSS tokens".to_owned(),
         card_footer: "customdark".to_owned(),
         marks: Vec::new(),
+        files: Default::default(),
+        held: Default::default(),
     };
-    let out = render_plan(&plan).expect("render custom dark plan");
+    let out = render_plan(&crate::drawable(&plan)).expect("render custom dark plan");
     let html = String::from_utf8(out.page).unwrap();
     let dark_start = html.find(":root[data-theme=\"dark\"] {").unwrap();
     let dark_end = dark_start + html[dark_start..].find('}').unwrap();

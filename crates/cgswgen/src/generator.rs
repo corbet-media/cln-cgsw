@@ -4,15 +4,18 @@
 
 use std::collections::BTreeMap;
 
-use cgs::descriptions::Uses;
+use cgs::descriptions::{FieldAdjustment, Uses};
+use cgs::faces::Fonts;
 use cgs::kit::{Check, Generator, Made, MadeOutput, Make};
 use cgs::noun::{By, Declaration, Determinism, KindDecl, MarkDecl, MarkKind, Pixels, Styles};
 use cgs::tools::ToolCatalog;
 use cgs::{CONTRACT, Refusal, Result};
-use serde_json::{Map, json};
+use serde_json::{Map, Value, json};
 
 use crate::brief::{self, KIND_WEB, WebPageBrief};
 use crate::checks::{self, UniqueTempDir};
+use crate::design_files;
+use crate::manifest::WebManifest;
 use crate::plan;
 use crate::render;
 use crate::tone;
@@ -56,6 +59,10 @@ impl Generator for WebPage {
         }
     }
 
+    fn takes_files(&self) -> bool {
+        true
+    }
+
     fn corrects_itself(&self) -> bool {
         false
     }
@@ -97,15 +104,43 @@ impl Generator for WebPage {
             ));
         };
         // Compile plan and contract parts (through Make::parts when present), then render via ToolsPort.
-        let compiled = plan::compile(make)?;
+        let mut compiled = plan::compile(make)?;
+        // The card is drawn in the faces the page names, taken from the design with the logo.
+        let fonts = Fonts::new(make.design, make.inputs)?;
+        let mut adjustments = design_files::take(&mut compiled.plan, make.design, &fonts)?;
         let work = UniqueTempDir::new("tool-work")?;
+        design_files::write(&compiled.plan, work.path())?;
         let built = tool.build(&compiled.plan, work.path())?;
+        let manifest = built.read_file("manifest.json")?;
+        // The faces the page brings are the files the manifest lists beside the fixed ones. One
+        // that is no manifest is the format check's to refuse.
+        let mut faces = Vec::new();
+        if let Ok(listed) = serde_json::from_slice::<WebManifest>(&manifest) {
+            for file in listed.files {
+                if file.path.starts_with("fonts/") {
+                    faces.push(render::FaceFile {
+                        bytes: built.read_file(&file.path)?,
+                        path: file.path,
+                        media_type: file.media_type,
+                    });
+                }
+            }
+        }
+        // Only a tool that cuts faces says this.
+        let uncut = built
+            .read_file("result.json")
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+            .and_then(|result| serde_json::from_value(result.get("uncut")?.clone()).ok())
+            .unwrap_or_default();
         let rendered = render::RenderedOutputs {
             page: built.read_file("index.html")?,
             twin: built.read_file("twin.md")?,
             card: built.read_file("card.png")?,
             answers: built.read_file("answers.json")?,
-            manifest: built.read_file("manifest.json")?,
+            manifest,
+            faces,
+            uncut,
         };
 
         let twin_text = String::from_utf8_lossy(&rendered.twin);
@@ -133,7 +168,15 @@ impl Generator for WebPage {
         );
         settings.insert("tool".to_owned(), json!(tool.to_ref()));
 
-        Ok(Made {
+        adjustments.extend(rendered.uncut.into_iter().map(|face| FieldAdjustment {
+            category: "look".to_owned(),
+            field: face.field,
+            requested: format!("{} cut to the page's characters", face.file),
+            rendered: "the whole face".to_owned(),
+            reason: face.why,
+        }));
+
+        let mut made = Made {
             outputs: vec![
                 MadeOutput {
                     role: "page".to_owned(),
@@ -185,9 +228,18 @@ impl Generator for WebPage {
             by: By::CODE,
             used_fields: compiled.used_fields,
             not_followed: compiled.not_followed,
-            adjustments: Vec::new(),
+            adjustments,
             check_results,
             marks: compiled.plan.marks,
-        })
+        };
+        made.outputs
+            .extend(rendered.faces.into_iter().map(|face| MadeOutput {
+                role: "font".to_owned(),
+                bytes: face.bytes,
+                media_type: face.media_type,
+                pixels: None,
+                duration_ms: None,
+            }));
+        Ok(made)
     }
 }

@@ -15,6 +15,7 @@ use crate::brief::{
     GraphicPartSpec, ImagePartSpec, ProjectSpec, RedirectSpec, TextPartSpec, WebCta, WebMetric,
     WebPageBrief,
 };
+use crate::design_files::{Held, Listed};
 use crate::style::ResolvedWebStyle;
 use crate::tone;
 
@@ -111,6 +112,12 @@ pub struct WebPagePlan {
     pub card_tagline: String,
     pub card_footer: String,
     pub marks: Vec<Mark>,
+    /// The fonts and logo files that lie beside the plan.
+    #[serde(default)]
+    pub files: Listed,
+    /// The same, read.
+    #[serde(skip)]
+    pub held: Held,
 }
 
 /// Compiled plan plus provenance records returned to `Generator::assemble`.
@@ -925,6 +932,8 @@ pub fn compile_with_resolved(
         card_tagline,
         card_footer,
         marks,
+        files: Listed::default(),
+        held: Held::default(),
     };
 
     Ok(PlanOutcome {

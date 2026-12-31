@@ -15,14 +15,15 @@ use cgswpages::card;
 use minijinja::Environment;
 use serde_json::{Map, Value, json};
 
-use crate::assets::{
-    self, DEFAULT_MARK_SVG, FONT_LIBERATION_BOLD, FONT_LIBERATION_REGULAR, PLATFORM_CARD_SVG,
-    PLATFORM_PAGE_CSS,
-};
+use crate::assets::{self, DEFAULT_MARK_SVG, PLATFORM_CARD_SVG, PLATFORM_PAGE_CSS};
 use crate::manifest::{build_manifest, check_manifest};
 use crate::plan::{PlannedFigure, WebPagePlan, encode_base64};
+use cgs::descriptions::FieldAdjustment;
+use cgs::door::HeldFile;
+use cgs::faces::Font;
+use cgs::mark::{self, Fit, Room, Unit};
 
-/// All five output blobs for a `web.page` work.
+/// All the output blobs for a `web.page` work: the five, and the faces the page brings.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RenderedOutputs {
     pub page: Vec<u8>,
@@ -30,6 +31,84 @@ pub struct RenderedOutputs {
     pub card: Vec<u8>,
     pub answers: Vec<u8>,
     pub manifest: Vec<u8>,
+    /// Beside the page, at the paths the manifest lists.
+    pub faces: Vec<FaceFile>,
+    /// Faces that were to be cut and went in whole.
+    pub uncut: Vec<Uncut>,
+}
+
+/// A face as the page brings it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FaceFile {
+    /// Below the page's folder; it carries a part of the digest, since another text gives another
+    /// cut and a browser may keep a file for long.
+    pub path: String,
+    pub media_type: String,
+    pub bytes: Vec<u8>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Uncut {
+    /// The `look` field whose list asked for the family.
+    pub field: String,
+    pub file: String,
+    pub why: String,
+}
+
+/// What a browser writes on its own, without the page's text saying it: list and ellipsis
+/// signs and quotation marks.
+const BROWSER_SIGNS: &str =
+    "\u{b7}\u{2022}\u{2026}\u{2018}\u{2019}\u{201c}\u{201d}\u{2013}\u{2014}";
+
+/// Cuts the faces the page asks for to its characters and declares them in its style sheet.
+fn bring_faces(plan: &WebPagePlan, html: &mut String) -> (Vec<FaceFile>, Vec<Uncut>) {
+    let (mut files, mut uncut, mut rules) = (Vec::new(), Vec::new(), String::new());
+    let look = &plan.style.look;
+    // The mono face is for code alone.
+    let code = html.contains("<pre") || html.contains("<code");
+    // Every character of the document, markup and all: what a few letters too many weigh is less
+    // than a sign that went missing.
+    let chars: std::collections::BTreeSet<char> =
+        html.chars().chain(BROWSER_SIGNS.chars()).collect();
+    for font in &plan.held.page {
+        let lists = [
+            ("display-face", &look.display_face, true),
+            ("body-face", &look.body_face, true),
+            ("mono-face", &look.mono_face, code),
+        ];
+        let Some((field, ..)) = lists.iter().find(|(_, list, used)| {
+            *used
+                && list
+                    .iter()
+                    .any(|name| name.trim().eq_ignore_ascii_case(&font.family))
+        }) else {
+            continue;
+        };
+        for face in &font.faces {
+            let cut = font.cut(face, chars.iter().copied());
+            if let Some(why) = cut.failed {
+                uncut.push(Uncut {
+                    field: (*field).to_owned(),
+                    file: face.file.clone(),
+                    why,
+                });
+            }
+            let (stem, kind) = face.file.rsplit_once('.').unwrap_or((&face.file, "ttf"));
+            let digest = cgs::noun::Digest::of(&cut.bytes).hex().to_string();
+            let path = format!("fonts/{stem}.{}.{kind}", &digest[..8]);
+            rules.push_str(&face.rule_at(&font.family, &path));
+            rules.push('\n');
+            files.push(FaceFile {
+                path,
+                media_type: face.media_type.clone(),
+                bytes: cut.bytes.to_vec(),
+            });
+        }
+    }
+    if let Some(at) = html.find("</style>") {
+        html.insert_str(at, &rules);
+    }
+    (files, uncut)
 }
 
 fn escape_html(s: &str) -> String {
@@ -576,11 +655,7 @@ fn build_catalogue_fragments(plan: &WebPagePlan) -> Result<CatalogueFragments> {
             .map_err(|e| Refusal::unavailable(format!("render {sec_name}: {e}")))?;
 
         // Rebase `/assets/mark.svg` in rendered HTML into standalone data URI so zero external fetches happen.
-        let mark_uri = format!(
-            "data:image/svg+xml;base64,{}",
-            encode_base64(DEFAULT_MARK_SVG.as_bytes())
-        );
-        let standalone = rendered.replace("/assets/mark.svg", &mark_uri);
+        let standalone = with_mark(&rendered, plan);
         match sec.decl.kind.as_str() {
             "nav" => {
                 has_nav = true;
@@ -663,15 +738,54 @@ fn render_journey_aside(plan: &WebPagePlan) -> String {
     out
 }
 
-fn render_html(plan: &WebPagePlan) -> Result<Vec<u8>> {
+/// The brand's square mark as a data URL with its media type, or the placeholder.
+fn mark_url(plan: &WebPagePlan) -> (String, &str) {
+    plan.held.mark.as_ref().map_or_else(
+        || {
+            let url = format!(
+                "data:image/svg+xml;base64,{}",
+                encode_base64(DEFAULT_MARK_SVG.as_bytes())
+            );
+            (url, "image/svg+xml")
+        },
+        |file| (data_url(file), file.media_type.as_str()),
+    )
+}
+
+/// Puts the brand's mark, or the placeholder, wherever `html` names `/assets/mark.svg`; a mark
+/// drawn for dark grounds is taken where the reader's system asks for a dark page.
+fn with_mark(html: &str, plan: &WebPagePlan) -> String {
+    use std::fmt::Write as _;
+
+    let (light, _) = mark_url(plan);
+    let Some(dark) = plan.held.mark_dark.as_ref().map(data_url) else {
+        return html.replace("/assets/mark.svg", &light);
+    };
+    let mut parts = html.split("<img src=\"/assets/mark.svg\"");
+    let mut out = parts.next().unwrap_or_default().to_owned();
+    for part in parts {
+        let (tag, rest) = part.split_once('>').unwrap_or((part, ""));
+        let _ = write!(
+            out,
+            "<picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"{dark}\"><img src=\"{light}\"{tag}></picture>{rest}"
+        );
+    }
+    out
+}
+
+fn render_html(plan: &WebPagePlan) -> Result<(Vec<u8>, Vec<FaceFile>, Vec<Uncut>)> {
     let frags = build_catalogue_fragments(plan)?;
     let look_css = build_look_css(plan);
-    let combined_css = format!("{PLATFORM_PAGE_CSS}\n{}\n{look_css}", frags.section_css);
+    let mut combined_css = format!("{PLATFORM_PAGE_CSS}\n{}\n{look_css}", frags.section_css);
+    // Only a page that shows the wide logo needs its rule: the others stay as they were.
+    if plan.held.wordmark.is_some() {
+        let height = plan.style.brand.min_size_px.unwrap_or(24);
+        combined_css.push_str(&format!(
+            ".brand-mark.brand-logo img {{ width: auto; height: {height}px; max-width: 100%; }}\n"
+        ));
+    }
 
-    let mark_uri = format!(
-        "data:image/svg+xml;base64,{}",
-        encode_base64(DEFAULT_MARK_SVG.as_bytes())
-    );
+    let (mark_uri, mark_type) = mark_url(plan);
     let brand_label = plan
         .style
         .brand
@@ -762,7 +876,7 @@ fn render_html(plan: &WebPagePlan) -> Result<Vec<u8>> {
     }
     let _ = writeln!(
         out,
-        "<link rel=\"icon\" href=\"{mark_uri}\" type=\"image/svg+xml\">"
+        "<link rel=\"icon\" href=\"{mark_uri}\" type=\"{mark_type}\">"
     );
     let _ = writeln!(out, "<style>\n{combined_css}\n</style>");
     if plan.style.web.machine_views.iter().any(|v| v == "json-ld") {
@@ -865,11 +979,21 @@ fn render_html(plan: &WebPagePlan) -> Result<Vec<u8>> {
     } else if show_header {
         let _ = writeln!(out, "<header class=\"site-top\">");
         let _ = writeln!(out, "  <div class=\"container brand-row\">");
-        let _ = writeln!(
-            out,
-            "    <a class=\"brand-mark\" href=\"#top\"><img src=\"{mark_uri}\" alt=\"\"><span>{}</span></a>",
-            escape_html(nav_label)
-        );
+        let _ = match &plan.held.wordmark {
+            // A logo that says the name itself stands for mark and name.
+            Some(logo) => writeln!(
+                out,
+                "    <a class=\"brand-mark brand-logo\" href=\"#top\"><img src=\"{}\" alt=\"{}\"></a>",
+                data_url(logo),
+                escape_html(nav_label)
+            ),
+            None => writeln!(
+                out,
+                "    <a class=\"brand-mark\" href=\"#top\">{}<span>{}</span></a>",
+                with_mark("<img src=\"/assets/mark.svg\" alt=\"\">", plan),
+                escape_html(nav_label)
+            ),
+        };
         if Some(nav_label) == plan.style.brand.display_name.as_deref() {
             rendered_display_name = true;
         }
@@ -1245,7 +1369,8 @@ fn render_html(plan: &WebPagePlan) -> Result<Vec<u8>> {
     }
     let _ = writeln!(out, "</body>");
     let _ = writeln!(out, "</html>");
-    Ok(out.into_bytes())
+    let (faces, uncut) = bring_faces(plan, &mut out);
+    Ok((out.into_bytes(), faces, uncut))
 }
 
 fn render_twin(plan: &WebPagePlan) -> Vec<u8> {
@@ -1353,15 +1478,99 @@ fn estimate_glyph_em_width(ch: char) -> f64 {
     }
 }
 
-fn estimate_text_px(text: &str, font_size: f64, bold: bool, letter_spacing_px: f64) -> f64 {
-    let base: f64 = text.chars().map(estimate_glyph_em_width).sum::<f64>() * font_size;
-    let bold_scale = if bold { 1.04 } else { 1.0 };
+/// How wide `text` is in `font`, in pixels: the advances of its face, and a guess for a character
+/// that face has no glyph for.
+fn text_px(text: &str, size: f64, font: &Font, weight: u16, letter_spacing_px: f64) -> f64 {
+    let widths = font
+        .face(weight, false)
+        .and_then(|face| cgs_convert::advances_em(&face.bytes, f64::from(weight), text));
+    let advances: f64 = match widths {
+        Some(widths) => text
+            .chars()
+            .zip(widths)
+            .map(|(c, width)| width.unwrap_or_else(|| estimate_glyph_em_width(c)))
+            .sum(),
+        None => text.chars().map(estimate_glyph_em_width).sum(),
+    };
     let spacing = text.chars().count().saturating_sub(1) as f64 * letter_spacing_px;
-    base * bold_scale + spacing
+    advances * size + spacing
 }
 
-/// Checks glyph-aware bounds for eyebrow, title, tagline, and footer against `1200x630` card pixels
-/// (shrinking sizes before refusing), and renders solely via `cgs_convert::SvgPng`.
+/// Greedy word wrap at `max` pixels; a word wider than that stands alone on its line.
+fn wrap_px(text: &str, max: f64, width: impl Fn(&str) -> f64) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(line) if width(&format!("{line} {word}")) <= max => {
+                line.push(' ');
+                line.push_str(word);
+            }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    lines
+}
+
+/// Where the logo stands on the card: at the top right, level with the eyebrow.
+struct CardLogo {
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    /// The eyebrow ends before this.
+    eyebrow_end: f64,
+    href: String,
+}
+
+/// The size of the logo on the card, by what the brand asks.
+fn card_logo_fit(plan: &WebPagePlan) -> Option<Fit> {
+    let brand = &plan.style.brand;
+    mark::fit(
+        plan.held.card_logo.as_ref()?,
+        &Room {
+            height: 64.0,
+            width: 340.0,
+            min_height: brand.min_size_px.map(f64::from),
+            clear_space: Some(brand.clear_space.unwrap_or(0.5)),
+        },
+    )
+}
+
+/// Told where the card made the logo lower than the brand's smallest height.
+pub(crate) fn card_logo_below_min(plan: &WebPagePlan) -> Option<FieldAdjustment> {
+    mark::below_min(
+        plan.style.brand.min_size_px.map(f64::from),
+        card_logo_fit(plan)?.height,
+        Unit::Px,
+        "its place on the card",
+    )
+}
+
+fn card_logo(plan: &WebPagePlan) -> Option<CardLogo> {
+    let file = plan.held.card_logo.as_ref()?;
+    let fit = card_logo_fit(plan)?;
+    let x = 1110.0 - fit.width;
+    Some(CardLogo {
+        x,
+        // The middle of the eyebrow's capitals.
+        y: (129.0 - fit.height / 2.0).max(24.0),
+        width: fit.width,
+        height: fit.height,
+        eyebrow_end: x - fit.clear,
+        href: data_url(file),
+    })
+}
+
+fn data_url(file: &HeldFile) -> String {
+    format!(
+        "data:{};base64,{}",
+        file.media_type,
+        encode_base64(&file.bytes)
+    )
+}
+
+/// Measures eyebrow, title, tagline and footer in the faces they are drawn in against the card's
+/// `1200x630` pixels (shrinking sizes before refusing), and renders solely via `cgs_convert::SvgPng`.
 fn render_card_png(plan: &WebPagePlan) -> Result<Vec<u8>> {
     let s = &plan.style;
     let bg = s.ground.as_str();
@@ -1371,14 +1580,21 @@ fn render_card_png(plan: &WebPagePlan) -> Result<Vec<u8>> {
     // Right edge margin at x = 1110px (1020px usable width starting at x = 90px).
     const MAX_W: f64 = 1020.0;
     const BODY_BOTTOM_LIMIT: u32 = 505;
+    let (Some(headline), Some(text)) = (&plan.held.headline, &plan.held.text) else {
+        return Err(Refusal::unavailable(
+            "the card has no face: a card is never drawn with a font of the system",
+        ));
+    };
+    let logo = card_logo(plan);
+    let eyebrow_room = logo.as_ref().map_or(MAX_W, |logo| logo.eyebrow_end - 90.0);
     let eyebrow = plan.card_eyebrow.to_uppercase();
-    if estimate_text_px(&eyebrow, 30.0, true, 3.0) > MAX_W {
+    if text_px(&eyebrow, 30.0, text, 700, 3.0) > eyebrow_room {
         return Err(Refusal::invalid(format!(
             "card eyebrow {:?} does not fit 1200x630 card width",
             plan.card_eyebrow
         )));
     }
-    if estimate_text_px(&plan.card_footer, 32.0, true, 0.0) > MAX_W {
+    if text_px(&plan.card_footer, 32.0, text, 700, 0.0) > MAX_W {
         return Err(Refusal::invalid(format!(
             "card footer {:?} does not fit 1200x630 card width",
             plan.card_footer
@@ -1395,16 +1611,12 @@ fn render_card_png(plan: &WebPagePlan) -> Result<Vec<u8>> {
         (44, 28),
         (36, 24),
     ] {
-        let est_title_w = estimate_text_px(&plan.card_title, f64::from(title_size), true, 0.0);
-        if est_title_w > MAX_W {
+        if text_px(&plan.card_title, f64::from(title_size), headline, 700, 0.0) > MAX_W {
             continue;
         }
-        let chars_per_line = (MAX_W / (0.58 * f64::from(line_size))).floor().max(12.0) as usize;
-        let wrapped = card::wrap(&plan.card_tagline, chars_per_line);
-        let max_line_w = wrapped
-            .iter()
-            .map(|l| estimate_text_px(l, f64::from(line_size), false, 0.0))
-            .fold(0.0f64, f64::max);
+        let width = |line: &str| text_px(line, f64::from(line_size), text, 400, 0.0);
+        let wrapped = wrap_px(&plan.card_tagline, MAX_W, width);
+        let max_line_w = wrapped.iter().map(|l| width(l)).fold(0.0f64, f64::max);
         let line_y = 140 + title_size + 30 + line_size + 40;
         let line_step = line_size * 13 / 10;
         let last_baseline = line_y + (wrapped.len().saturating_sub(1) as u32) * line_step;
@@ -1430,6 +1642,13 @@ fn render_card_png(plan: &WebPagePlan) -> Result<Vec<u8>> {
         .get_template("card.svg")
         .map_err(|e| Refusal::unavailable(format!("card template lookup: {e}")))?
         .render(minijinja::context! {
+            headline_family => escape_xml(&headline.family),
+            text_family => escape_xml(&text.family),
+            logo => logo.map(|logo| minijinja::context! {
+                x => format!("{:.1}", logo.x), y => format!("{:.1}", logo.y),
+                width => format!("{:.1}", logo.width), height => format!("{:.1}", logo.height),
+                href => logo.href,
+            }),
             bg => bg,
             accent => accent,
             fg => fg,
@@ -1453,10 +1672,11 @@ fn render_card_png(plan: &WebPagePlan) -> Result<Vec<u8>> {
                 width: Some(card::WIDTH),
                 height: Some(card::HEIGHT),
                 fonts: None,
-                font_bytes: vec![
-                    FONT_LIBERATION_REGULAR.to_vec(),
-                    FONT_LIBERATION_BOLD.to_vec(),
-                ],
+                font_bytes: [headline, text]
+                    .iter()
+                    .flat_map(|font| &font.faces)
+                    .map(|face| face.bytes.to_vec())
+                    .collect(),
             },
         )
         .map(|c| c.bytes)
@@ -1647,9 +1867,10 @@ fn build_answers(plan: &WebPagePlan) -> Answers {
     }
 }
 
-/// Renders all 5 output artifacts (`page`, `twin`, `card`, `answers`, `manifest`) deterministically.
+/// Renders the output artifacts (`page`, `twin`, `card`, `answers`, `manifest`, and the faces of
+/// the page) deterministically.
 pub fn render_plan(plan: &WebPagePlan) -> Result<RenderedOutputs> {
-    let page = render_html(plan)?;
+    let (page, faces, uncut) = render_html(plan)?;
     let twin = render_twin(plan);
     let card = render_card_png(plan)?;
     let answers_obj = build_answers(plan);
@@ -1657,13 +1878,19 @@ pub fn render_plan(plan: &WebPagePlan) -> Result<RenderedOutputs> {
         .map_err(|e| Refusal::unavailable(format!("serialize answers: {e}")))?;
     answers.push(b'\n');
 
+    let mut listed: Vec<(&str, &[u8], &str)> = vec![
+        ("index.html", &page, "text/html"),
+        ("twin.md", &twin, "text/markdown"),
+        ("card.png", &card, "image/png"),
+        ("answers.json", &answers, "application/json"),
+    ];
+    listed.extend(
+        faces
+            .iter()
+            .map(|face| (&*face.path, &*face.bytes, &*face.media_type)),
+    );
     let manifest_obj = build_manifest(
-        &[
-            ("index.html", &page, "text/html"),
-            ("twin.md", &twin, "text/markdown"),
-            ("card.png", &card, "image/png"),
-            ("answers.json", &answers, "application/json"),
-        ],
+        &listed,
         plan.cache_max_age_seconds,
         &plan.redirects,
         &answers_obj,
@@ -1686,5 +1913,7 @@ pub fn render_plan(plan: &WebPagePlan) -> Result<RenderedOutputs> {
         card,
         answers,
         manifest,
+        faces,
+        uncut,
     })
 }
