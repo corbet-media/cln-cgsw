@@ -127,41 +127,6 @@ fn escape_xml(s: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-fn format_metric_value(val: &Value, format_rule: &str) -> String {
-    let raw = match val {
-        Value::String(s) => s.clone(),
-        other => other.to_string(),
-    };
-    let sep = match format_rule {
-        "comma-thousands" | "grouped" => Some(','),
-        "space-thousands" => Some(' '),
-        _ => None,
-    };
-    let Some(sep_char) = sep else {
-        return raw;
-    };
-    let trimmed = raw.trim();
-    if let Some((int_part, frac_part)) = trimmed.split_once('.') {
-        if int_part.chars().all(|c| c.is_ascii_digit()) && !int_part.is_empty() {
-            return format!("{}.{frac_part}", group_thousands(int_part, sep_char));
-        }
-    } else if trimmed.chars().all(|c| c.is_ascii_digit()) && trimmed.len() > 3 {
-        return group_thousands(trimmed, sep_char);
-    }
-    raw
-}
-
-fn group_thousands(digits: &str, sep: char) -> String {
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
-    for (idx, ch) in digits.chars().rev().enumerate() {
-        if idx > 0 && idx % 3 == 0 {
-            out.push(sep);
-        }
-        out.push(ch);
-    }
-    out.chars().rev().collect()
-}
-
 fn pattern_css(pattern: &str) -> &'static str {
     match pattern {
         "dots" => {
@@ -1245,7 +1210,7 @@ fn render_html(plan: &WebPagePlan) -> Result<(Vec<u8>, Vec<FaceFile>, Vec<Uncut>
         if !sec.metrics.is_empty() {
             let _ = writeln!(out, "      <div class=\"metric-grid\">");
             for m in &sec.metrics {
-                let val_str = format_metric_value(&m.value, &plan.style.graphic.number_format);
+                let val_str = plan.metric_text(&m.value);
                 let unit = m.unit.as_deref().unwrap_or("");
                 let _ = writeln!(
                     out,
@@ -1432,7 +1397,7 @@ fn render_twin(plan: &WebPagePlan) -> Vec<u8> {
             let _ = writeln!(md, "{p}\n");
         }
         for m in &sec.metrics {
-            let val_str = format_metric_value(&m.value, &plan.style.graphic.number_format);
+            let val_str = plan.metric_text(&m.value);
             let unit = m.unit.as_deref().unwrap_or("");
             if unit.is_empty() {
                 let _ = writeln!(md, "- **{}**: {val_str}", m.label);

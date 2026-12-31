@@ -821,3 +821,40 @@ fn a_page_that_names_a_family_with_a_file_brings_its_faces_and_a_usual_page_brin
     assert_eq!(render::render_plan(&read).unwrap().faces, out.faces);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_german_page_writes_its_metrics_the_german_way() {
+    let brief = serde_json::from_value::<Map<String, Value>>(json!({
+        "title": "Archiv",
+        "tagline": "Zahlen eines Archivs",
+        "hero": { "headline": "Archiv", "subcopy": "In Zahlen." },
+        "sections": [{ "id": "zahlen", "title": "Zahlen", "metrics": [
+            { "label": "Dateien", "value": 1234567.5 },
+            { "label": "Fehlerquote", "value": 0.5 },
+            { "label": "Speicher", "value": "24 MiB" }
+        ] }],
+        "rights": { "holder": "House", "license": "CC-BY-4.0", "territories": ["001"], "audience": "developers" }
+    }))
+    .expect("brief object");
+    let mut order = make_order("0194b1a0-0000-7000-8000-000000000003", brief);
+    order.language = Some("de".to_owned());
+    let mut plan = plan::compile_with_resolved(
+        &order,
+        &BTreeMap::new(),
+        cgswgen::usual::copy(),
+        &BTreeMap::new(),
+        &[],
+        &BTreeMap::new(),
+        Vec::new(),
+    )
+    .expect("compile plan")
+    .plan;
+    plan.style.graphic.number_format = "grouped".to_owned();
+    let rendered = render::render_plan(&crate::drawable(&plan)).expect("render");
+    let page = String::from_utf8(rendered.page).expect("UTF-8 page");
+    let twin = String::from_utf8(rendered.twin).expect("UTF-8 twin");
+    for written in ["1.234.567,5", "0,5", "24 MiB"] {
+        assert!(page.contains(written), "{written} missing in {page}");
+        assert!(twin.contains(written), "{written} missing in {twin}");
+    }
+}

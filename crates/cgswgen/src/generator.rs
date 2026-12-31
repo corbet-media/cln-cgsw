@@ -108,6 +108,7 @@ impl Generator for WebPage {
         // The card is drawn in the faces the page names, taken from the design with the logo.
         let fonts = Fonts::new(make.design, make.inputs)?;
         let mut adjustments = design_files::take(&mut compiled.plan, make.design, &fonts)?;
+        adjustments.extend(compiled.plan.numbers().1);
         let work = UniqueTempDir::new("tool-work")?;
         design_files::write(&compiled.plan, work.path())?;
         let built = tool.build(&compiled.plan, work.path())?;

@@ -2,12 +2,13 @@
 
 use std::collections::BTreeMap;
 
-use cgs::descriptions::{EntryView, MadeNotFollowed};
+use cgs::descriptions::{EntryView, FieldAdjustment, MadeNotFollowed};
 use cgs::door::Usual;
 use cgs::kit::{InputBlob, Make, PartsCall};
 use cgs::noun::{Mark, MarkKind, MarkPosition, Order, PersonNote};
 use cgs::parts::{PartOrder, PartResults};
 use cgs::{Refusal, Result};
+use cgs_design::number::{Form, Habit, Numbers};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -118,6 +119,31 @@ pub struct WebPagePlan {
     /// The same, read.
     #[serde(skip)]
     pub held: Held,
+}
+
+impl WebPagePlan {
+    /// The writer of the page's numbers, and what to tell where its language cannot be written
+    /// as the design asks.
+    #[must_use]
+    pub fn numbers(&self) -> (Numbers, Option<FieldAdjustment>) {
+        let form = match self.style.graphic.number_format.as_str() {
+            // A description's older word for the same.
+            "comma-thousands" => Form::Grouped,
+            word => Form::named(word).unwrap_or(Form::Plain),
+        };
+        Numbers::new(form, Habit::USUAL, Some(&self.language))
+    }
+
+    /// A metric's value as the page shows it. What is no decimal number is the orderer's wording
+    /// and stays.
+    #[must_use]
+    pub fn metric_text(&self, value: &Value) -> String {
+        let raw = match value {
+            Value::String(s) => s.clone(),
+            other => other.to_string(),
+        };
+        self.numbers().0.write(raw.trim()).unwrap_or(raw)
+    }
 }
 
 /// Compiled plan plus provenance records returned to `Generator::assemble`.
