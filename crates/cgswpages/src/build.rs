@@ -670,7 +670,7 @@ mod tests {
     fn facts() -> Facts {
         Facts {
             name: "x".into(),
-            repo: "x-corbet-ch".into(),
+            repo: "x".into(),
             org: "corbet-nix".into(),
             family: "nix".into(),
             family_title: "Harbor Nix".into(),

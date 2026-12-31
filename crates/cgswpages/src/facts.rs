@@ -73,11 +73,6 @@ pub struct Raw {
     pub cargo: String,
 }
 
-/// Name rule: the site suffix of a repository is not part of the project's name.
-pub fn project_name(repo: &str) -> String {
-    repo.strip_suffix("-corbet-ch").unwrap_or(repo).to_owned()
-}
-
 /// Licence rule: the Cargo `license` field, else LICENSE-MIT plus LICENSE-APACHE, else "see LICENSE".
 pub fn licence(cargo: &str, files: &[String]) -> String {
     for line in cargo.lines() {
@@ -239,7 +234,7 @@ pub fn derive(raw: &Raw) -> Result<Facts, Error> {
             "the forge answer names no repository or owner".into(),
         ));
     }
-    let name = project_name(&repo);
+    let name = repo.clone();
     let family = org.strip_prefix("corbet-").unwrap_or(&org).to_owned();
     let source = format!("{CANONICAL}/{org}/{repo}");
     let flakeref = format!("git+{source}.git");
@@ -404,13 +399,13 @@ mod tests {
     fn a_module_set_gets_a_show_step_and_an_import_snippet() {
         let s = steps(
             "nixdemo",
-            "git+https://git.corbet.ch/corbet-demo/nixdemo-corbet-ch.git",
+            "git+https://git.corbet.ch/corbet-demo/nixdemo.git",
             &[],
             &["tiny-vm".into()],
         );
         assert_eq!(
             s[0].code,
-            "nix flake show git+https://git.corbet.ch/corbet-demo/nixdemo-corbet-ch.git"
+            "nix flake show git+https://git.corbet.ch/corbet-demo/nixdemo.git"
         );
         assert!(s[1].code.contains("nixosModules.tiny-vm"));
         assert_eq!(s[1].kind, "config");

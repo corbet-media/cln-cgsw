@@ -24,7 +24,7 @@ fn corpus() -> PathBuf {
 fn facts() -> Facts {
     Facts {
         name: "nixdemo".into(),
-        repo: "nixdemo-corbet-ch".into(),
+        repo: "nixdemo".into(),
         org: "corbet-demo".into(),
         family: "demo".into(),
         family_title: "Corbet Demo".into(),
@@ -37,7 +37,7 @@ fn facts() -> Facts {
         provides: vec!["NixOS module small".into()],
         updated: "2000-01-01".into(),
         commit: "c0ffee".into(),
-        source: "https://git.example.org/corbet-demo/nixdemo-corbet-ch".into(),
+        source: "https://git.example.org/corbet-demo/nixdemo".into(),
         mirrors: vec![],
         family_url: "https://git.example.org/corbet-demo".into(),
         steps: vec![],
@@ -76,7 +76,7 @@ fn site() -> Site {
 fn entry() -> PageEntry {
     PageEntry {
         name: "nixdemo".into(),
-        repo: "corbet-demo/nixdemo-corbet-ch".into(),
+        repo: "corbet-demo/nixdemo".into(),
         meta: "demo".into(),
     }
 }
